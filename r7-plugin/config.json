@@ -1,0 +1,24 @@
+{
+  "name": "Контроль правописания и реквизитов · Югра",
+  "nameLocale": {
+    "ru": "Корректор Югры · ХМАО — Югра"
+  },
+  "guid": "asc.{8f4b2c1a-7d3e-4a9b-9c21-2026hmao0001}",
+  "version": "1.5.0",
+  "variations": [
+    {
+      "description": "Проверка орфографии, ГОСТ Р 7.0.97-2016 и справочников Югры (ХМАО — Югра: ФИО, органы власти, топонимы).",
+      "url": "index.html",
+      "icons": ["icon.svg"],
+      "isViewer": false,
+      "editorsSupport": ["word"],
+      "isVisual": true,
+      "isModal": false,
+      "isInsideMode": true,
+      "initDataType": "text",
+      "initData": "",
+      "isUpdateOleOnResize": false,
+      "buttons": []
+    }
+  ]
+}

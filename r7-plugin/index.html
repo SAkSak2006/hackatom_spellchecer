@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Корректор Югры · ХМАО — Югра · Плагин Р7-Офис</title>
+<style>
+  body{margin:0;padding:12px;font-family:'Segoe UI',system-ui,sans-serif;font-size:13.5px;color:#201F1E;background:#FAF9F8}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .btn{background:#2B579A;color:#fff;border:none;border-radius:4px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .btn:hover{background:#1E3F73}
+  .btn-sec{background:#fff;color:#201F1E;border:1px solid #C8C6C4;border-radius:4px;padding:6px 10px;font-size:12.5px;cursor:pointer}
+  .meta{font-size:12px;color:#595755;margin-bottom:10px}
+  .card{background:#fff;border:1px solid #D2D0CE;border-left:4px solid #2B579A;border-radius:4px;padding:10px;margin-bottom:8px}
+  .diff{margin:4px 0;font-size:13px}
+  .old{text-decoration:line-through;color:#A4262C;background:#FDE7E9;padding:1px 4px;border-radius:2px}
+  .new{color:#0B5A0B;background:#DFF6DD;padding:1px 4px;border-radius:2px;font-weight:600}
+  .expl{font-size:12px;color:#484644;margin:4px 0 8px}
+  .actions{display:flex;gap:6px}
+</style>
+</head>
+<body>
+  <div class="head">
+    <strong>Корректор · ХМАО — Югра</strong>
+    <button class="btn" id="btnRun">Проверить документ</button>
+  </div>
+  <div class="meta" id="status">Сервер проверки: https://hmao-spell.duckdns.org</div>
+  <div id="list"></div>
+
+<script>
+// При запуске внутри десктопного Р7-Офис (file://) используем сервер ХМАО.
+// При открытии через браузер (http/https) — относительный путь к текущему хосту.
+const API_URL = (window.location && window.location.protocol.startsWith('http'))
+  ? `${window.location.origin}/api/v1/check`
+  : 'https://hmao-spell.duckdns.org/api/v1/check';
+const API_BASE = API_URL.replace('/api/v1/check', '');
+document.getElementById('status').textContent = `Сервер проверки: ${API_BASE}`;
+let currentErrors = [];
+const DEMO_R7_TEXT = [
+  'Департамент информационных технологий и цифрового развития Ханты-Мансийского автономного округа – Югры',
+  '№ 07-14/2841 от 27.11.2026г.',
+  'В рамках мониторинга запланированы проверки в г. Хантымансийск и Пытьях.',
+  'Информацию направить в течении декабря согласно поручения Губернатора.'
+].join('\n');
+
+function getDocText(cb) {
+  if (window.Asc && window.Asc.plugin) {
+    window.Asc.plugin.executeMethod('GetAllParagraphs', [], function(paragraphs) {
+      cb((paragraphs || []).join('\n'), false);
+    });
+  } else {
+    cb(DEMO_R7_TEXT, true);
+  }
+}
+
+function addR7Comment(err) {
+  if (!(window.Asc && window.Asc.plugin)) return;
+  window.Asc.scope.commentText = `[${err.rule}] ${err.error_text} → ${err.suggested_text}. ${err.explanation}`;
+  window.Asc.scope.searchText = err.error_text;
+  window.Asc.plugin.callCommand(function() {
+    var doc = Api.GetDocument();
+    var hits = doc.Search(Asc.scope.searchText);
+    if (hits && hits.length > 0) {
+      hits[0].AddComment(Asc.scope.commentText, 'Корректор Югры');
+    }
+  }, false);
+}
+
+function replaceInR7(err) {
+  if (!(window.Asc && window.Asc.plugin)) return;
+  window.Asc.scope.oldText = err.error_text;
+  window.Asc.scope.newText = err.suggested_text;
+  window.Asc.plugin.callCommand(function() {
+    var doc = Api.GetDocument();
+    doc.SearchAndReplace({ searchString: Asc.scope.oldText, replaceString: Asc.scope.newText });
+  }, false);
+}
+
+async function runCheck() {
+  const status = document.getElementById('status');
+  const list = document.getElementById('list');
+  status.textContent = 'Проверка документа…';
+  getDocText(async (text, isDemo) => {
+    if (!text.trim()) {
+      status.textContent = 'Документ пуст.';
+      return;
+    }
+    try {
+      const resp = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, use_llm: false })
+      });
+      const data = await resp.json();
+      currentErrors = data.errors || [];
+      status.textContent = `${isDemo ? '[Демо вне Р7] ' : ''}Найдено замечаний: ${currentErrors.length}`;
+      list.innerHTML = currentErrors.map((e, idx) => `
+        <div class="card">
+          <div style="font-size:11.5px;color:#595755;font-weight:600">${e.rule}</div>
+          <div class="diff"><span class="old">${e.error_text}</span> → <span class="new">${e.suggested_text}</span></div>
+          <div class="expl">${e.explanation}</div>
+          <div class="actions">
+            <button class="btn-sec" onclick="replaceInR7(currentErrors[${idx}])">Заменить в Р7</button>
+            <button class="btn-sec" onclick="addR7Comment(currentErrors[${idx}])">Комментарий</button>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      status.textContent = `Ошибка соединения с сервером проверки: ${API_BASE}`;
+    }
+  });
+}
+
+document.getElementById('btnRun').addEventListener('click', runCheck);
+if (window.Asc && window.Asc.plugin) {
+  window.Asc.plugin.init = function() { runCheck(); };
+  window.Asc.plugin.button = function() { this.executeCommand('close', ''); };
+}
+</script>
+</body>
+</html>

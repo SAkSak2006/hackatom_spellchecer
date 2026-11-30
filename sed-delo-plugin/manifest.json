@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "СЭД «ДЕЛО» · Нормоконтроль Югры (ХМАО — Югра)",
+  "version": "1.5.0",
+  "description": "Плагин для ДЕЛО-Web (ЭОС): проверка реквизитов, ФИО, топонимов и орфографии Югры прямо в карточке РКПД.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://localhost:8000/*", "http://127.0.0.1:8000/*", "https://hmao-spell.duckdns.org/*"],
+  "content_scripts": [
+    {
+      "matches": ["*://*/*Delo*", "*://*/*delo*", "*://*/*DELO*", "http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Проверить карточку СЭД «ДЕЛО»"
+  }
+}

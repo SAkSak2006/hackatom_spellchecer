@@ -1,0 +1,226 @@
+/* =====================================================================
+   content.css — Корректор ХМАО – Югра · Расширение браузера
+   Стили для плавающей кнопки и боковой панели, встраиваемых в страницу.
+   Все классы изолированы префиксом hmao- во избежание конфликтов.
+   ===================================================================== */
+
+/* ── Плавающая кнопка-триггер ──────────────────────────────────── */
+#hmao-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2147483646;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #2B579A;
+  color: #fff;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(43,87,154,0.45);
+  transition: background 150ms, transform 150ms, box-shadow 150ms;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#hmao-fab:hover {
+  background: #1E3F73;
+  transform: scale(1.07);
+  box-shadow: 0 6px 20px rgba(43,87,154,0.55);
+}
+#hmao-fab.hmao-hidden { display: none; }
+
+/* ── Боковая панель ─────────────────────────────────────────────── */
+#hmao-panel {
+  position: fixed;
+  top: 0;
+  right: -420px;        /* скрыта за правым краем */
+  width: 400px;         /* комфортная широкая панель как в Office Task Pane */
+  max-width: 90vw;
+  height: 100vh;
+  z-index: 2147483647;
+  background: #FAF9F8;
+  border-left: 1px solid #D2D0CE;
+  box-shadow: -6px 0 32px rgba(0,0,0,0.18);
+  display: flex;
+  flex-direction: column;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 13.5px;
+  color: #201F1E;
+  transition: right 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+#hmao-panel.hmao-visible { right: 0; }
+
+/* ── Шапка панели ───────────────────────────────────────────────── */
+#hmao-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 10px;
+  background: #2B579A;
+  color: #fff;
+  flex-shrink: 0;
+}
+#hmao-title {
+  font-weight: 700;
+  font-size: 13.5px;
+}
+#hmao-close {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.8);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+#hmao-close:hover { color: #fff; background: rgba(255,255,255,0.15); }
+
+/* ── Статус сервера ─────────────────────────────────────────────── */
+#hmao-server-info {
+  padding: 7px 14px;
+  font-size: 11.5px;
+  color: #605E5C;
+  background: #F3F2F1;
+  border-bottom: 1px solid #EDEBE9;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.hmao-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.hmao-dot-ok  { background: #0B5A0B; }
+.hmao-dot-err { background: #A4262C; }
+
+/* ── Кнопки действий ────────────────────────────────────────────── */
+#hmao-actions {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px 8px;
+  flex-shrink: 0;
+}
+.hmao-btn {
+  flex: 1;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+  transition: background 120ms;
+}
+.hmao-btn-primary   { background: #2B579A; color: #fff; }
+.hmao-btn-primary:hover { background: #1E3F73; }
+.hmao-btn-secondary { background: #fff; color: #201F1E; border: 1px solid #C8C6C4; }
+.hmao-btn-secondary:hover { background: #F3F2F1; }
+
+/* ── Текстовое поле ─────────────────────────────────────────────── */
+#hmao-text {
+  margin: 0 14px 8px;
+  padding: 8px 10px;
+  border: 1px solid #C8C6C4;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 12.5px;
+  resize: vertical;
+  min-height: 80px;
+  max-height: 180px;
+  background: #fff;
+  color: #201F1E;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+#hmao-text:focus { outline: 2px solid #2B579A; border-color: #2B579A; }
+
+/* ── Строка статуса ─────────────────────────────────────────────── */
+#hmao-status {
+  padding: 0 14px 8px;
+  font-size: 12px;
+  color: #605E5C;
+  flex-shrink: 0;
+}
+
+/* ── Список замечаний ───────────────────────────────────────────── */
+#hmao-results {
+  overflow-y: auto;
+  flex: 1;
+  padding: 0 14px 8px;
+}
+.hmao-card {
+  background: #fff;
+  border: 1px solid #EDEBE9;
+  border-left: 4px solid #2B579A;
+  border-radius: 4px;
+  padding: 9px 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+.hmao-card:hover {
+  background: #F3F8FD;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.hmao-card-rule {
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.hmao-card-diff {
+  font-size: 13px;
+  margin: 3px 0;
+}
+.hmao-old {
+  text-decoration: line-through;
+  color: #A4262C;
+  background: #FDE7E9;
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+.hmao-new {
+  color: #0B5A0B;
+  background: #DFF6DD;
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.hmao-card-expl {
+  font-size: 11.5px;
+  color: #484644;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.hmao-ok {
+  color: #0B5A0B;
+  font-weight: 600;
+  padding: 12px 0;
+  text-align: center;
+}
+
+/* ── Ссылка на полный редактор ──────────────────────────────────── */
+#hmao-link {
+  display: block;
+  text-align: center;
+  padding: 8px 14px 12px;
+  font-size: 11.5px;
+  color: #2B579A;
+  text-decoration: none;
+  border-top: 1px solid #EDEBE9;
+  flex-shrink: 0;
+}
+#hmao-link:hover { text-decoration: underline; }

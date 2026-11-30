@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИИ-Редактор деловой переписки | ХМАО — Югра</title>
+<meta name="description" content="Проверка официальных документов Югры (ХМАО — Югра): орфография, пунктуация, грамматика и региональные справочники.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231B4B8F'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%23fff' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='25' r='4' fill='%230E7A4C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=optional" rel="stylesheet"></noscript>
+<style>
+/* ============ ТОКЕНЫ СТИЛЯ OFFICE / R7-ОФИС ============ */
+:root{
+  --bg0:#E6E6E6; --bg1:#F3F2F1; --surface:#FFFFFF; --surface2:#FAF9F8;
+  --line:#D2D0CE; --line2:#C8C6C4;
+  --ink:#201F1E; --ink2:#323130; --mut:#484644; --faint:#595755;
+  --blue:#2B579A; --blue-d:#1E3F73; --blue-h:#3B6CB8; --blue-t:#EFF6FC;
+  --green:#107C10; --green-d:#0B5A0B; --green-h:#148F14; --green-t:#DFF6DD; --green-ct:#107C10;
+  --amber:#CA5010; --amber-t:#FFF4CE;
+  --danger:#A4262C; --danger-t:#FDE7E9;
+  --split:61%;
+  --doc-size:16px;
+  --ui:'Segoe UI','Golos Text',Roboto,system-ui,sans-serif;
+  --doc:'PT Serif','Times New Roman',Georgia,serif;
+  --sh-sm:0 1px 2px rgba(0,0,0,.06);
+  --sh-md:0 2px 6px rgba(0,0,0,.09);
+  --sh-lg:0 8px 24px rgba(0,0,0,.14);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;height:100vh;height:100dvh;overflow:hidden;
+  display:flex;flex-direction:column;
+  font-family:var(--ui);font-size:14.5px;color:var(--ink);
+  background:var(--bg0);
+}
+.hidden{display:none!important}
+.ic{width:17px;height:17px;flex:none;display:inline-block;vertical-align:-3px}
+button{font-family:var(--ui);cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:6px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#94A3B8;border:2px solid transparent;background-clip:content-box}
+*{scrollbar-width:thin;scrollbar-color:#CBD5E1 transparent}
+
+/* ============ ВЕРХНЯЯ ПАНЕЛЬ OFFICE / R7-ОФИС ============ */
+header{
+  position:relative;z-index:20;flex:none;display:flex;align-items:center;gap:8px;
+  padding:8px 16px;min-height:54px;color:#FFFFFF;
+  background:var(--blue);
+  border-bottom:1px solid var(--blue-d);
+  flex-wrap:nowrap;
+  overflow:hidden;
+}
+header .ornament{display:none}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex-shrink:1}
+.brand svg{width:30px;height:30px;flex:none}
+.brand .t1{font-size:14.5px;font-weight:600;letter-spacing:0;white-space:nowrap;color:#FFFFFF;overflow:hidden;text-overflow:ellipsis}
+.brand .t2{font-size:11px;color:rgba(255,255,255,.78);margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shield-chip{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:#FFFFFF;
+  border:1px solid rgba(255,255,255,.28);border-radius:4px;padding:6px 11px;background:rgba(255,255,255,.1);white-space:nowrap}
+.shield-chip .ic{width:14px;height:14px;color:#DFF6DD}
+.h-spacer{flex:1;min-width:4px}
+.status-badge{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.95);
+  background:rgba(255,255,255,.12);border:none;border-radius:4px;flex-shrink:0;
+  padding:7px 12px;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;transition:background .12s}
+.status-badge:hover{background:rgba(255,255,255,.2)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;background:#C8C6C4}
+.dot.warn{background:#FFB900}
+.dot.ok{background:#92C353}
+.dot.busy{background:#7FB5F5;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.hbtn{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:rgba(255,255,255,.95);
+  background:transparent;border:1px solid transparent;border-radius:4px;padding:9px 14px;min-height:40px;
+  transition:background .12s;white-space:nowrap;position:relative;flex-shrink:0}
+.hbtn:hover{background:rgba(255,255,255,.15);color:#FFFFFF}
+.hbtn.icon-only{padding:9px 11px}
+.hbtn .cnt{margin-left:4px;min-width:20px;height:20px;border-radius:3px;background:rgba(255,255,255,.22);
+  color:#fff;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.cta{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--blue-d);border:none;border-radius:4px;
+  padding:9px 18px;min-height:40px;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.15);
+  transition:background .12s;white-space:nowrap;flex-shrink:0}
+.cta:hover{background:#F3F2F1}
+.cta:disabled{opacity:.7;cursor:default}
+.spin{animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* ============ МОБИЛЬНЫЕ ВКЛАДКИ ============ */
+#tabbar{display:none;flex:none;background:var(--surface);border-bottom:1px solid var(--line);padding:6px 10px;gap:6px;z-index:15}
+#tabbar button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px;border-radius:8px;
+  border:1px solid transparent;background:transparent;font-size:13px;font-weight:600;color:var(--mut)}
+#tabbar button[aria-selected="true"]{background:var(--blue-t);color:var(--blue-d);border-color:#C7DAF3}
+#tabbar .n{background:var(--surface2);border:1px solid var(--line);border-radius:10px;font-size:11px;padding:1px 7px;color:var(--ink2)}
+
+/* ============ РАБОЧАЯ ОБЛАСТЬ ============ */
+.workspace{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-template-columns:var(--split) 10px 1fr}
+.panel{min-width:0;min-height:0;display:flex;flex-direction:column}
+#splitter{cursor:col-resize;position:relative;touch-action:none}
+#splitter::after{content:'';position:absolute;left:4px;top:0;bottom:0;width:2px;background:var(--line2);border-radius:2px;transition:background .15s,width .15s}
+#splitter:hover::after,#splitter.drag::after{background:var(--blue-h);width:4px;left:3px}
+
+/* ---- тулбар ленты (Ribbon) ---- */
+.docs-bar{flex:none;background:#EDEBE9;border-bottom:1px solid #D2D0CE;padding:5px 10px;display:flex;align-items:center;gap:6px;}
+.docs-bar.hidden{display:none}
+.docs-nav-btn{width:26px;height:26px;border:1px solid #C8C6C4;border-radius:4px;background:#FAF9F8;color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;font-weight:700;font-size:13px;line-height:1}
+.docs-nav-btn:hover{background:#E1DFDD;color:var(--ink)}
+.docs-scroll-wrap{display:flex;align-items:center;gap:6px;overflow-x:auto;scroll-behavior:smooth;flex:1;scrollbar-width:none}
+.docs-scroll-wrap::-webkit-scrollbar{display:none}
+.docs-search{width:160px;min-width:110px;padding:4px 8px;font-size:12px;border:1px solid #C8C6C4;border-radius:4px;font-family:inherit;background:#FFFFFF;outline:none}
+.docs-search:focus{border-color:var(--blue)}
+.doc-tab{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:4px;border:1px solid #D2D0CE;background:#FFFFFF;font-size:12px;color:var(--ink2);cursor:pointer;white-space:nowrap;transition:all .12s;flex:none}
+.doc-tab:hover{background:#F3F2F1;border-color:#BEBBB8}
+.doc-tab.active{background:#CBE1F7;border-color:#9BC2E6;color:#103B75;font-weight:600}
+.doc-tab .tab-badge{font-size:11px;padding:1px 5px;border-radius:8px;background:rgba(0,0,0,.08);color:inherit}
+.doc-tab.active .tab-badge{background:#103B75;color:#FFFFFF}
+.doc-tab-close{margin-left:2px;font-size:13px;line-height:1;color:inherit;opacity:.6;padding:1px 3px;border-radius:3px}
+.doc-tab-close:hover{opacity:1;background:rgba(0,0,0,.12)}
+.docs-clear{background:none;border:none;color:#A4262C;font-size:11.5px;cursor:pointer;padding:4px 6px;margin-left:4px;white-space:nowrap;flex:none}
+.docs-clear:hover{text-decoration:underline}
+.toolbar{flex:none;background:#F3F2F1;border-bottom:1px solid #D2D0CE;padding:7px 14px}
+.tb-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tb-row + .tb-row{margin-top:6px;padding-top:6px;border-top:1px solid #E1DFDD}
+.seg{display:flex;background:transparent;border:none;border-radius:0;padding:0;gap:4px}
+.seg button{display:flex;align-items:center;gap:7px;border:1px solid transparent;background:transparent;border-radius:4px;
+  padding:8px 14px;min-height:38px;font-size:13.5px;font-weight:500;color:var(--ink2);transition:background .1s,border-color .1s}
+.seg button:hover:not([aria-pressed="true"]){background:#E1DFDD}
+.seg button[aria-pressed="true"]{background:#CBE1F7;color:#103B75;border-color:#9BC2E6;font-weight:600;box-shadow:none}
+.stepper{display:flex;align-items:center;border:1px solid #C8C6C4;border-radius:4px;overflow:hidden;background:var(--surface)}
+.stepper button{width:36px;height:36px;border:none;background:#FAF9F8;color:var(--ink2);font-size:15px;font-weight:600}
+.stepper button:hover:not(:disabled){background:#E1DFDD;color:var(--ink)}
+.stepper button:disabled{opacity:.4;cursor:default}
+.stepper .val{min-width:54px;text-align:center;font-size:13px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;border-left:1px solid #E1DFDD;border-right:1px solid #E1DFDD;line-height:36px}
+.tbtn{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border:1px solid transparent;border-radius:4px;
+  background:transparent;color:var(--ink2);font-size:13.5px;font-weight:500;transition:background .1s,border-color .1s}
+.tbtn:hover{background:#E1DFDD}
+.tbtn[aria-pressed="true"]{background:#CBE1F7;border-color:#9BC2E6;color:#103B75;font-weight:600}
+.tbtn.danger:hover{background:#FDE7E9;border-color:#E8B3B5;color:var(--danger)}
+.char-count{margin-left:auto;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.f-label{font-size:12.5px;font-weight:600;color:var(--mut)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chip{display:flex;align-items:center;gap:7px;border:1px solid transparent;background:transparent;border-radius:4px;
+  padding:7px 12px;min-height:34px;font-size:13px;font-weight:500;color:var(--ink2);white-space:nowrap;transition:background .12s}
+.chip .cd{width:6px;height:6px;border-radius:50%;flex:none}
+.chip .cn{font-size:10.5px;font-weight:600;background:#E1DFDD;border-radius:3px;padding:0 5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.chip:hover{background:#E1DFDD}
+.chip[aria-pressed="false"]{opacity:.45}
+.chip[aria-pressed="false"] .cd{background:#A19F9D!important}
+.chip.all{color:var(--blue);font-weight:600}
+.chip.all[aria-pressed="true"]{background:#D8E9FA}
+
+/* ---- лист документа ---- */
+.sheet-scroll{flex:1;overflow:auto;padding:16px 24px 36px;background:var(--bg0);display:flex;flex-direction:column;align-items:center}
+.ruler-wrap{width:100%;max-width:780px;background:#F3F2F1;border:1px solid #D2D0CE;border-bottom:none;border-radius:4px 4px 0 0;padding:4px 0 2px;user-select:none;flex:none}
+.ruler{position:relative;height:20px;margin:0 var(--sheet-pad-x,58px);border-bottom:1px solid #C8C6C4;display:flex;justify-content:space-between;align-items:flex-end;font-size:10px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ruler span{position:relative;padding-bottom:3px}
+.ruler span::after{content:'';position:absolute;left:50%;bottom:0;width:1px;height:5px;background:#8A8886}
+.ruler-ctrls{display:flex;align-items:center;gap:14px;padding:4px 14px;font-size:12px;color:var(--mut);border-top:1px solid #E1DFDD;background:#FAF9F8;flex-wrap:wrap}
+.ruler-ctrls label{display:inline-flex;align-items:center;gap:6px}
+.ruler-ctrls input[type="range"]{width:88px;accent-color:var(--blue)}
+.fmt-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.fmt-btn{min-width:34px;height:34px;padding:0 9px;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--ink2);font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.fmt-btn:hover{background:#E1DFDD;border-color:#C8C6C4}
+.fmt-sep{width:1px;height:20px;background:#D2D0CE;margin:0 3px}
+.fmt-sel{height:34px;border:1px solid #C8C6C4;border-radius:3px;background:#fff;padding:0 8px;font-family:var(--ui);font-size:13px;color:var(--ink)}
+.sheet-wrap{width:100%;max-width:780px;margin:0 auto;position:relative;animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sheet{
+  background:var(--surface);border:1px solid var(--line);border-radius:0 0 4px 4px;min-height:1040px;
+  padding:52px var(--sheet-pad-x,58px);box-shadow:0 1px 2px rgba(16,42,84,.06),0 10px 30px rgba(16,42,84,.09);
+  font-family:var(--doc);font-size:var(--doc-size);line-height:1.75;color:var(--ink);
+}
+#editArea{width:100%;outline:none;display:block}
+#editArea:focus{border-color:#B9CDE8;box-shadow:0 0 0 3px rgba(27,75,143,.12),0 10px 30px rgba(16,42,84,.09)}
+.para{margin:0 0 9px;white-space:pre-wrap;word-wrap:break-word}
+.para.p-indent{text-indent:var(--sheet-indent,1.6em)}
+.para.p-head{text-align:center;font-weight:700;font-size:.93em;line-height:1.5;margin-bottom:4px}
+.para.p-contact{text-align:center;font-size:.8em;color:var(--ink2);margin-bottom:16px}
+.page-chip{text-align:center;font-family:var(--ui);font-size:11px;color:var(--faint);margin-top:14px;letter-spacing:.03em}
+.scanline{display:none!important}
+.scanning .scanline{display:none!important}
+@keyframes scan{0%{transform:translateY(-84px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(1060px);opacity:0}}
+
+/* ---- подсветка ошибок (6 категорий) ---- */
+mark.hl{
+  background:var(--cb);color:inherit;border-radius:3px;padding:1px 2px;cursor:pointer;
+  text-decoration-line:var(--cline,underline);text-decoration-style:var(--cstyle,solid);text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:3px;
+  transition:background .15s,box-shadow .15s;
+}
+mark.hl-topo,mark.hl-fio,mark.hl-org{text-decoration-style:solid}
+mark.hl-punct{text-decoration-style:dotted}
+mark.hl-orth,mark.hl-oov{text-decoration-style:wavy;text-decoration-thickness:1.5px}
+mark.hl-gram{text-decoration-style:dashed;text-decoration-thickness:1.5px}
+mark.hl:hover{background:var(--cbh)}
+mark.hl.active{background:var(--cbh);box-shadow:0 0 0 2px var(--c)}
+mark.hl.pulse{animation:mpulse .8s ease 1}
+@keyframes mpulse{0%{box-shadow:0 0 0 2px var(--c)}45%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 2px var(--c)}}
+.flash-ok{background:var(--green-t);border-radius:3px;animation:flashfade 1.4s ease both}
+@keyframes flashfade{0%{background:#BFE8D2;box-shadow:0 0 0 2px #0E7A4C}70%{background:var(--green-t)}100%{background:transparent;box-shadow:none}}
+
+/* ============ ИНСПЕКТОР ЗАМЕЧАНИЙ (ДОП. СТИЛИ) ============ */
+
+/* ---- карточка замечания ---- */
+/* ============ ОБЛАСТЬ ЗАДАЧ (MS WORD EDITOR STYLE) ============ */
+#panelRight{background:var(--surface);border-left:1px solid var(--line)}
+.insp-head{flex:none;padding:12px 16px 0;border-bottom:1px solid var(--line);background:var(--surface)}
+.ih-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ih-title{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);display:flex;align-items:center;gap:7px}
+.ih-title .pill{background:var(--blue-t);color:var(--blue);border-radius:3px;font-size:11.5px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.ih-row .grow{flex:1}
+select.sel{appearance:none;-webkit-appearance:none;border:1px solid var(--line2);border-radius:3px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23605E5C' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center/11px;
+  padding:6px 26px 6px 10px;font-family:var(--ui);font-size:12.5px;font-weight:500;color:var(--ink2);cursor:pointer;max-width:185px}
+select.sel:hover{border-color:#8A8886}
+.btn-all{display:flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;color:var(--blue);
+  border-radius:3px;padding:6px 12px;font-size:12.5px;font-weight:600;transition:background .1s;white-space:nowrap}
+.btn-all:hover:not(:disabled){background:var(--blue-t)}
+.btn-all:disabled{opacity:.4;cursor:default}
+
+.summary-box{margin-top:10px;padding:8px 0 6px;border-top:1px solid #F3F2F1}
+.sum-top{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.sum-grid{display:flex;flex-wrap:wrap;gap:6px}
+.sum-item{display:inline-flex;align-items:center;gap:6px;border:none;background:#F3F2F1;
+  border-radius:3px;padding:5px 10px;font-size:12px;color:var(--ink2);cursor:pointer;transition:background .1s}
+.sum-item:hover{background:#E1DFDD}
+.sum-item.zero{display:none}
+.sum-item .s-d{width:6px;height:6px;border-radius:50%;flex:none}
+.sum-item .s-n{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+
+.itabs{display:flex;gap:4px;background:transparent;border:none;padding:0;margin-top:8px}
+.itabs button{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;border:none;border-bottom:2px solid transparent;background:transparent;border-radius:0;
+  padding:8px 12px;font-size:13px;font-weight:500;color:var(--mut);transition:color .12s,border-color .12s}
+.itabs button:hover{color:var(--ink)}
+.itabs button[aria-selected="true"]{background:transparent;color:var(--blue);border-bottom-color:var(--blue);font-weight:600;box-shadow:none}
+.itabs .n{font-size:10.5px;background:#F3F2F1;border-radius:2px;padding:0 5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.distbar{display:flex;height:3px;border-radius:0;overflow:hidden;margin:0 -16px;background:#F3F2F1;gap:1px}
+.distbar span{display:block;height:100%;transition:opacity .15s;min-width:6px}
+.distbar span.dim{opacity:.25}
+
+.card-list{flex:1;overflow:auto;padding:0;display:flex;flex-direction:column;gap:0}
+.group-head{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 6px;
+  background:#FAF9F8;border-bottom:1px solid #EDEBE9;border-top:1px solid #EDEBE9;font-size:11.5px;font-weight:700;color:var(--ink2)}
+.group-head:first-child{border-top:none}
+.group-head .g-l{display:flex;align-items:center;gap:6px}
+.group-head .g-dot{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.group-head .g-cnt{font-size:11px;font-weight:600;color:var(--mut)}
+
+/* ---- плоская строка замечания (без лишних рамок) ---- */
+.card{
+  background:var(--surface);border:none;border-bottom:1px solid #EDEBE9;border-left:3px solid transparent;border-radius:0;
+  padding:11px 16px;cursor:pointer;transition:background .1s,border-left-color .1s;
+}
+.card:hover{background:#FAF9F8;border-left-color:var(--c)}
+.card.active{background:#EFF6FC;border-left-color:var(--blue);box-shadow:none}
+.card.enter{animation:none}
+@keyframes cardin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px}
+.cat-badge{display:inline-flex;align-items:center;gap:4px;background:transparent;color:var(--ct);
+  font-size:11.5px;font-weight:700;border-radius:0;padding:0}
+.cat-badge .ic{width:13px;height:13px}
+.code{font-size:11px;font-weight:500;letter-spacing:0;color:var(--mut);background:transparent;border-radius:0;padding:0}
+.code::before{content:'· ';color:var(--faint)}
+.crit{font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--danger);background:transparent;border-radius:0;padding:0}
+.crit::before{content:'· ';color:var(--faint)}
+.loc{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.loc::before{content:'· '}
+.card-top .jump{margin-left:auto}
+.icon-btn{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border:none;border-radius:2px;background:transparent;color:var(--faint);transition:background .1s,color .1s}
+.icon-btn:hover{background:#EDEBE9;color:var(--blue)}
+.icon-btn .ic{width:14px;height:14px}
+.diff{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0 6px;font-size:13.5px}
+.d-old{background:transparent;color:var(--mut);text-decoration:line-through;text-decoration-color:var(--danger);border-radius:0;padding:0}
+.d-new{background:transparent;color:var(--green-ct);font-weight:700;border-radius:0;padding:0;border-bottom:1px solid rgba(16,124,16,.35)}
+.diff .sp,.h-diff .sp{color:#A19F9D;font-weight:400}
+.diff .arr{width:13px;height:13px;color:var(--faint)}
+.expl{margin:0 0 6px;font-size:12px;line-height:1.45;color:var(--ink2)}
+.ref{display:inline-flex;align-items:center;gap:4px;border:none;background:transparent;padding:0;margin-bottom:8px;
+  font-size:11px;font-weight:500;color:var(--mut);text-decoration:none}
+.ref:hover{text-decoration:underline;color:var(--blue)}
+.ref .ic{width:12px;height:12px}
+.card-actions{display:flex;align-items:center;gap:8px}
+.btn-accept{display:flex;align-items:center;gap:6px;border:1px solid #8A8886;border-radius:3px;padding:6px 14px;
+  background:#FFFFFF;color:var(--ink);font-size:12.5px;font-weight:600;
+  transition:background .1s,border-color .1s,color .1s}
+.btn-accept:hover{background:var(--blue);border-color:var(--blue);color:#FFFFFF}
+.btn-accept .ic{width:13px;height:13px}
+.btn-dismiss{border:1px solid transparent;background:transparent;color:var(--mut);border-radius:3px;padding:6px 12px;font-size:12.5px;font-weight:500;transition:background .1s}
+.btn-dismiss:hover{background:#EDEBE9;color:var(--ink)}
+.kbd-hint{margin-left:auto;font-size:11px;color:var(--faint)}
+kbd{border:none;background:transparent;border-radius:0;padding:0;font-family:var(--ui);font-size:11px;font-weight:600;color:inherit;box-shadow:none}
+
+/* ---- история ---- */
+.hist{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:var(--surface2);animation:cardin .3s ease both}
+.hist .st{width:15px;height:15px}
+.hist .st.accepted{color:var(--green)}
+.hist .st.dismissed{color:var(--faint)}
+.h-diff{flex:1;font-size:12.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.h-diff .d-old,.h-diff .d-new{font-size:12px;padding:1px 6px}
+.h-skip{color:var(--faint);font-size:12px}
+.h-btn{border:none;background:transparent;color:var(--blue);font-size:12px;font-weight:700;padding:4px 6px;border-radius:6px;white-space:nowrap}
+.h-btn:hover{background:var(--blue-t)}
+
+/* ---- пустые состояния ---- */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 22px;gap:6px;animation:cardin .4s ease both}
+.empty svg.big{width:64px;height:64px;margin-bottom:8px}
+.empty h3{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
+.empty p{margin:0;font-size:12.5px;color:var(--mut);line-height:1.55;max-width:300px}
+.empty .stats{display:flex;gap:8px;margin-top:10px}
+.empty .stats span{font-size:11.5px;font-weight:600;border-radius:8px;padding:4px 10px}
+.empty .stats .a{background:var(--green-t);color:var(--green-ct)}
+.empty .stats .d{background:var(--surface2);color:var(--mut);border:1px solid var(--line)}
+.empty .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+.btn-soft{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:8px;padding:7px 13px;font-size:12.5px;font-weight:600;transition:all .15s}
+.btn-soft:hover{border-color:#C7DAF3;background:var(--blue-t);color:var(--blue-d);transform:translateY(-1px)}
+.btn-green{display:flex;align-items:center;gap:6px;border:none;background:linear-gradient(135deg,#0E7A4C,#0A5F3C);color:#fff;border-radius:8px;padding:7px 14px;font-size:12.5px;font-weight:700;box-shadow:0 2px 8px rgba(10,95,60,.35);transition:all .15s}
+.btn-green:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(10,95,60,.4)}
+.draw path{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .8s .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ============ ПОДВАЛ OFFICE STATUS BAR ============ */
+footer{flex:none;z-index:10;display:flex;align-items:center;gap:16px;padding:8px 18px;min-height:42px;
+  background:var(--blue);border-top:1px solid var(--blue-d);font-size:13.5px;color:rgba(255,255,255,.94)}
+footer .f-sec{display:flex;align-items:center;gap:6px;white-space:nowrap}
+footer .f-sec .ic{width:15px;height:15px;color:#DFF6DD}
+footer .hints{display:flex;gap:14px;margin:0 auto;align-items:center;color:rgba(255,255,255,.88);font-size:13.5px;flex-wrap:wrap}
+footer kbd{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);border-radius:4px;color:#FFFFFF;font-family:var(--ui);font-size:12.5px;font-weight:600;padding:2px 7px;box-shadow:none}
+footer .f-link{display:flex;align-items:center;gap:6px;border:none;background:transparent;color:#fff;font-size:13.5px;font-weight:600;padding:4px 8px;border-radius:4px;white-space:nowrap}
+footer .f-link:hover{background:rgba(255,255,255,.16)}
+footer .f-link .ic{width:15px;height:15px;color:#fff}
+footer .ver{background:rgba(0,0,0,.2);border:none;border-radius:4px;padding:3px 9px;font-size:12.5px;color:rgba(255,255,255,.92)}
+
+/* ============ ТОСТЫ ============ */
+#toasts{position:fixed;left:50%;bottom:46px;transform:translateX(-50%);z-index:400;display:flex;flex-direction:column;gap:8px;width:min(560px,calc(100vw - 28px))}
+.toast{position:relative;display:flex;align-items:center;gap:10px;background:#122A4E;color:#EAF1FB;border-radius:11px;
+  padding:11px 14px;box-shadow:var(--sh-lg);overflow:hidden;animation:toastin .28s cubic-bezier(.2,.9,.3,1.2) both;font-size:13px}
+@keyframes toastin{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.toast.out{animation:toastout .2s ease both}
+@keyframes toastout{to{opacity:0;transform:translateY(8px)}}
+.toast .ic{width:16px;height:16px}
+.toast.t-ok .ic{color:#4ADE80}.toast.t-info .ic{color:#7FB5F5}.toast.t-warn .ic{color:#F5B84E}.toast.t-err .ic{color:#F87171}
+.t-msg{flex:1;line-height:1.4;min-width:0}
+.t-msg b{font-weight:700}
+.t-undo{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:7px;padding:4px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.t-undo:hover{background:rgba(255,255,255,.18)}
+.t-x{border:none;background:transparent;color:#8FA3BF;font-size:16px;padding:2px 4px;line-height:1}
+.t-x:hover{color:#fff}
+.t-bar{position:absolute;left:0;bottom:0;height:2.5px;background:linear-gradient(90deg,#12925E,#2460B4);width:100%;animation:tbar linear forwards}
+@keyframes tbar{from{width:100%}to{width:0}}
+.toast:hover .t-bar{animation-play-state:paused}
+
+/* ============ DRAG & DROP / ЗАГРУЗКА ============ */
+.overlay{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
+  background:rgba(14,42,82,.5);backdrop-filter:blur(3px);opacity:0;transition:opacity .18s}
+.overlay.open{opacity:1}
+.drop-card{background:#fff;border:2.5px dashed var(--blue-h);border-radius:18px;padding:44px 56px;text-align:center;
+  box-shadow:var(--sh-lg);max-width:440px;animation:rise .25s ease both}
+.drop-card .ic-big{width:52px;height:52px;color:var(--blue);animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.drop-card h3{margin:14px 0 6px;font-size:18px;color:var(--blue-d)}
+.drop-card p{margin:0;font-size:13px;color:var(--mut)}
+.load-card{background:#fff;border-radius:16px;padding:30px 44px;display:flex;align-items:center;gap:16px;box-shadow:var(--sh-lg);font-size:14px;font-weight:600;color:var(--blue-d)}
+.load-card .ic{width:26px;height:26px;color:var(--blue)}
+
+/* ============ МОДАЛ СПРАВОЧНИКОВ ============ */
+#modalOverlay{z-index:250}
+.modal{background:#fff;border-radius:12px;width:min(1200px,calc(100vw - 32px));height:90vh;height:90dvh;max-height:90dvh;
+  display:flex;flex-direction:column;box-shadow:var(--sh-lg);transform:translateY(14px);transition:transform .18s;overflow:hidden}
+.overlay.open .modal{transform:none}
+.m-head{flex:none;display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.m-head h2{margin:0;font-size:20px;font-weight:700;color:var(--blue-d);display:flex;align-items:center;gap:10px}
+.m-head h2 .ic{color:var(--blue);width:22px;height:22px}
+#modalSeg button{font-size:15px;padding:10px 18px;min-height:44px}
+.m-search{position:relative;flex:1;min-width:220px}
+.m-search .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--faint)}
+.m-search input{width:100%;border:1px solid var(--line2);border-radius:8px;padding:11px 14px 11px 40px;font-family:var(--ui);font-size:15px;color:var(--ink);background:var(--surface2)}
+.m-search input:focus{outline:none;border-color:#B9CDE8;background:#fff;box-shadow:0 0 0 3px rgba(27,75,143,.12)}
+.m-close{border:none;background:var(--surface2);width:42px;height:42px;border-radius:8px;font-size:22px;color:var(--mut)}
+.m-close:hover{background:var(--danger-t);color:var(--danger)}
+.m-body{flex:1;overflow:auto;padding:22px 26px 26px}
+.m-foot{flex:none;padding:12px 24px;border-top:1px solid var(--line);font-size:13px;color:var(--faint);display:flex;gap:18px;flex-wrap:wrap}
+.ref-sec{margin-bottom:22px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ref-sec.flash{animation:secflash 1.6s ease both}
+@keyframes secflash{0%{box-shadow:0 0 0 3px var(--sc,#1B4B8F)}100%{box-shadow:none}}
+.rs-head{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--surface2);border-bottom:1px solid var(--line)}
+.rs-head .cat-badge{font-size:14.5px;padding:4px 10px}
+.rs-head .src{font-size:13px;color:var(--mut);margin-left:auto;text-align:right}
+.rs-item{display:flex;gap:18px;padding:12px 18px;border-bottom:1px solid var(--surface2);font-size:14.5px;line-height:1.55}
+.rs-item:last-child{border-bottom:none}
+.rs-item b{flex:none;width:300px;color:var(--ink);font-weight:600}
+.rs-item span{color:var(--ink2)}
+.m-note{font-size:13.5px;color:var(--faint);padding:10px 18px;background:var(--surface2)}
+.ds-block{margin-bottom:26px}
+.ds-block h3{margin:0 0 12px;font-size:14px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+.concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.concept{border:1px solid var(--line);border-radius:11px;padding:12px}
+.concept.on{border-color:#BFE0CE;background:linear-gradient(160deg,#F4FBF7,#fff)}
+.concept h4{margin:0 0 4px;font-size:13.5px;display:flex;align-items:center;gap:7px}
+.concept .tag-on{font-size:9.5px;font-weight:700;text-transform:uppercase;background:var(--green-t);color:var(--green-ct);border-radius:4px;padding:2px 6px}
+.concept p{margin:0 0 9px;font-size:11.5px;color:var(--mut);line-height:1.45}
+.sw-row{display:flex;gap:5px}
+.sw{width:26px;height:26px;border-radius:7px;border:1px solid rgba(16,42,84,.14);padding:0;transition:transform .12s}
+.sw:hover{transform:scale(1.14)}
+.pal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.pal{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fff;text-align:left;transition:all .12s}
+.pal:hover{border-color:var(--line2);box-shadow:var(--sh-sm);transform:translateY(-1px)}
+.pal .sw{flex:none;width:30px;height:30px}
+.pal .pn{font-size:11.5px;font-weight:600;color:var(--ink2);line-height:1.3}
+.pal .ph{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.cat-table{width:100%;border-collapse:collapse;font-size:12px}
+.cat-table th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);padding:6px 8px;border-bottom:1px solid var(--line)}
+.cat-table td{padding:8px;border-bottom:1px solid var(--surface2);vertical-align:middle}
+.cat-table .demo{font-family:var(--doc);font-size:14px;border-radius:3px;padding:1px 4px}
+.cat-table .hexes{font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums;line-height:1.6}
+.aa{font-size:10.5px;font-weight:700;color:var(--green-ct);background:var(--green-t);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.type-spec{border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-bottom:8px}
+.type-spec .meta{font-size:11px;color:var(--faint);margin-bottom:6px}
+.states-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-family:var(--doc);font-size:15px}
+.states-row .st-l{font-family:var(--ui);font-size:10.5px;color:var(--faint);display:block;margin-bottom:3px}
+.ds-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.legend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-bottom:22px}
+.legend-card{border:1px solid var(--line);border-radius:6px;padding:14px 16px;background:var(--surface);border-left:4px solid var(--lc,var(--blue))}
+.legend-card .lc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.legend-card .lc-desc{font-size:14px;color:var(--ink2);line-height:1.5;margin-bottom:8px}
+.legend-card .lc-ex{font-family:var(--doc);font-size:15px;background:var(--surface2);padding:7px 11px;border-radius:4px;border:1px solid #EDEBE9}
+.faq-list{display:flex;flex-direction:column;gap:10px}
+.faq-item{border:1px solid var(--line);border-radius:6px;background:var(--surface);overflow:hidden}
+.faq-item summary{padding:15px 18px;font-size:15.5px;font-weight:600;color:var(--ink);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;background:var(--surface2)}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:'+';font-size:19px;font-weight:500;color:var(--blue)}
+.faq-item[open] summary::after{content:'−'}
+.faq-item[open] summary{border-bottom:1px solid var(--line);color:var(--blue)}
+.faq-item .faq-a{padding:14px 18px;font-size:14.5px;color:var(--ink2);line-height:1.6}
+.ref-sheets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.ref-sheet-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;min-height:44px;border:1px solid var(--line);border-radius:6px;
+  background:var(--surface2);color:var(--ink2);font-size:15px;font-weight:500;transition:all .12s}
+.ref-sheet-btn:hover{background:#EDEBE9;color:var(--ink)}
+.ref-sheet-btn[aria-selected="true"]{background:#CBE1F7;border-color:#9BC2E6;color:#103B75;font-weight:600}
+.ref-sheet-btn .cnt{font-size:13px;background:rgba(0,0,0,.08);padding:2px 8px;border-radius:10px;font-variant-numeric:tabular-nums}
+.btn-accept,.btn-dismiss{min-height:36px;padding:7px 14px;font-size:13.5px}
+.sum-item{padding:7px 10px;font-size:13px}
+.card{padding:14px 16px}
+.expl{font-size:13px}
+
+/* ============ АДАПТИВ ============ */
+@media (max-width:1380px){
+  .brand .t2{display:none}
+}
+@media (max-width:1200px){
+  .shield-chip{display:none}
+  .status-badge .b-full{display:none}
+  .status-badge .b-compact{display:inline}
+  .hbtn .lbl{display:none}
+  .hbtn{padding:9px 11px}
+}
+@media (max-width:1080px){
+  #tabbar{display:flex}
+  .workspace{display:block}
+  #splitter{display:none}
+  .panel{height:100%}
+  .workspace[data-mtab="doc"] #panelRight{display:none}
+  .workspace[data-mtab="insp"] #panelLeft{display:none}
+  #panelRight{border-left:none}
+  .sheet{min-height:900px;padding:36px 30px}
+  footer .hints{display:none}
+}
+@media (max-width:760px){
+  header{padding:6px 10px;gap:6px}
+  .brand svg{width:26px;height:26px}
+  .brand .t1{font-size:13px;max-width:140px}
+  .cta{padding:7px 12px;font-size:13px}
+  .cta .ic{display:none}
+  .sheet-scroll{padding:14px 10px 30px}
+  .sheet{padding:24px 18px;font-size:calc(var(--doc-size) - 1px)}
+  footer .stats-text{display:none}
+  .char-count{width:100%;margin-left:0}
+  .modal{width:100vw;max-height:94vh;border-radius:0}
+  .m-head{flex-wrap:wrap;gap:8px;padding:12px}
+  .m-search{width:100%;order:3}
+  .rs-item{flex-direction:column;gap:4px}
+  .rs-item b{width:auto}
+}
+@media (min-width:1201px){.status-badge .b-compact{display:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ ИКОНКИ В СТИЛЕ MICROSOFT FLUENT UI / Р7-ОФИС ============ -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 28 28">
+    <rect x="2" y="2" width="24" height="24" rx="4" fill="#185ABD"/>
+    <path d="M8 6.5h8.5L21 11v10.5H8V6.5z" fill="#FFFFFF"/>
+    <path d="M16.5 6.5V11H21" fill="#A9C8F5"/>
+    <path d="M10.5 13.5h7.5M10.5 16.5h5.5" stroke="#605E5C" stroke-width="1.35" stroke-linecap="round"/>
+    <circle cx="20.5" cy="20.5" r="5" fill="#107C10"/>
+    <path d="M18.3 20.5l1.5 1.5 3-3.2" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 15.5V4.5M7.5 9L12 4.5 16.5 9"/>
+    <path d="M4.5 16.5v2a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-2"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 4.5v11M7.5 11L12 15.5 16.5 11"/>
+    <path d="M4.5 16.5v2a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-2"/>
+  </symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 3.5h7.5L19 8.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5V5a1.5 1.5 0 0 1 1.5-1.5z"/>
+    <path d="M14 3.5V8a1 1 0 0 0 1 1h4M9 13h6M9 16.5h4"/>
+  </symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 13.5l4.2 4.2L19 7.5"/>
+    <path d="M4 20.5h16" stroke-width="1.5" opacity=".45"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 12.5l5 5 10-10.5"/>
+  </symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+    <path d="M6 6l12 12M18 6L6 18"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 12h15M14 6.5L19.5 12 14 17.5"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <circle cx="10.5" cy="10.5" r="6"/>
+    <path d="M15 15l5 5"/>
+  </symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 4.5A2.5 2.5 0 0 1 7 2h12.5v17.5H7a2.5 2.5 0 0 0-2.5 2.5V4.5z"/>
+    <path d="M4.5 19.5A2.5 2.5 0 0 1 7 17h12.5M8.5 6.5h7M8.5 10h5"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l7 2.8v5.5c0 4.6-3.1 7.8-7 9.7-3.9-1.9-7-5.1-7-9.7V5.8L12 3z"/>
+    <path d="M9 12l2 2 4-4"/>
+  </symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 21s-6.5-5.5-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.5 12 21 12 21z"/>
+    <circle cx="12" cy="10.5" r="2.2"/>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <circle cx="12" cy="7.5" r="3.5"/>
+    <path d="M5 19.5c0-3 3.1-5 7-5s7 2 7 5"/>
+  </symbol>
+  <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 9.5L12 4l8.5 5.5H3.5z"/>
+    <path d="M6 10v8M10 10v8M14 10v8M18 10v8M3.5 18.5h17M2.5 21h19"/>
+  </symbol>
+  <symbol id="i-comma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <path d="M6 9.5h3v3H6zM15 9.5h3v3h-3z" fill="currentColor" stroke="none"/>
+    <path d="M9 12.5c-.2 2.2-1.1 3.6-2.5 4.5M18 12.5c-.2 2.2-1.1 3.6-2.5 4.5" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="i-spell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 14L8 5l3.5 9M5.7 11.2h4.6"/>
+    <path d="M14 14l2.2 2.2L20.5 11.5" stroke-width="1.7"/>
+    <path d="M4 19c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 2.2.7 3 0"/>
+  </symbol>
+  <symbol id="i-gost" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 6h16M4 10h12M4 14h16M4 18h9"/>
+  </symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 5.5A2 2 0 0 1 4.5 4H12v15.5H4.5a2 2 0 0 0-2 1.5V5.5zM21.5 5.5A2 2 0 0 0 19.5 4H12v15.5h7.5a2 2 0 0 1 2 1.5V5.5z"/>
+    <path d="M5.5 8.5h3.5M5.5 11.5h3.5M15 8.5h3.5M15 11.5h3.5"/>
+  </symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 4H12v15.5H4.5a2 2 0 0 0-2 1.5V5.5A2 2 0 0 1 4.5 4zM19.5 4H12v15.5h7.5a2 2 0 0 1 2 1.5V5.5A2 2 0 0 0 19.5 4z"/>
+    <path d="M4 4l16 16"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 7h14M9 7V4.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V7M7 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h5a1.5 1.5 0 0 0 1.5-1.5L17 7M10.5 11v5.5M13.5 11v5.5"/>
+  </symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/>
+    <path d="M17.5 4.5a1.6 1.6 0 0 1 2.2 2.2L12 14.4l-3 .7.7-3 7.8-7.6z"/>
+  </symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <circle cx="12" cy="12" r="6"/>
+    <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+    <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 12a7.5 7.5 0 1 1 2.2 5.3M4.5 8v4h4"/>
+    <path d="M12 8v4l2.8 1.6"/>
+  </symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.7 4.5a1.5 1.5 0 0 1 2.6 0l7.5 13a1.5 1.5 0 0 1-1.3 2.25h-15a1.5 1.5 0 0 1-1.3-2.25l7.5-13z"/>
+    <path d="M12 9.5v4M12 16.5v.4"/>
+  </symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 11v5M12 7.8v.4"/>
+  </symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <path d="M5 12h14"/>
+  </symbol>
+  <symbol id="i-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="12" cy="12" r="9" opacity=".22"/><path d="M21 12a9 9 0 0 0-9-9"/>
+  </symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M5 12h14"/>
+  </symbol>
+</svg>
+
+<!-- ============ ШАПКА ============ -->
+<header>
+  <svg class="ornament" aria-hidden="true"><rect width="100%" height="100%" fill="url(#orn)"/></svg>
+  <div class="brand">
+    <svg aria-hidden="true"><use href="#i-logo"/></svg>
+    <div>
+      <div class="t1">Контроль правописания и реквизитов</div>
+      <div class="t2">Ханты-Мансийский автономный округ – Югра</div>
+    </div>
+  </div>
+  <div class="h-spacer"></div>
+  <label class="shield-chip" style="cursor:pointer;gap:6px;margin-right:2px;" title="Подключить Слой 3: ИИ-корректор Sber GigaChat для глубокого анализа контекста">
+    <input type="checkbox" id="useLlmToggle" style="accent-color:#107C41;cursor:pointer;width:15px;height:15px;">
+    <span>GigaChat</span>
+  </label>
+  <button class="status-badge" id="statusBadge" title="Результаты проверки">
+    <span class="dot" id="badgeDot"></span>
+    <span class="b-full" id="badgeText">Готов к проверке</span>
+    <span class="b-compact" id="badgeCompact">—</span>
+  </button>
+  <button class="hbtn" id="btnUpload" title="Загрузить .docx или .txt (можно перетащить файл в окно)"><svg class="ic"><use href="#i-upload"/></svg><span class="lbl">Загрузить .docx</span></button>
+  <button class="hbtn" id="btnSample" title="Загрузить демонстрационное письмо с ошибками"><svg class="ic"><use href="#i-file"/></svg><span class="lbl">Образец</span></button>
+  <button class="cta" id="btnCheck" title="Ctrl+Enter"><svg class="ic" id="checkIc"><use href="#i-sparkles"/></svg><span id="checkLbl">Проверить текст</span></button>
+  <button class="hbtn" id="btnExportClean" title="Скачать чистый готовый .docx без комментариев (с применёнными правками)"><svg class="ic"><use href="#i-download"/></svg><span class="lbl">Чистый .docx</span></button>
+  <button class="hbtn" id="btnExport" title="Скачать .docx со встроенными комментариями Word (режим рецензирования)"><svg class="ic"><use href="#i-download"/></svg><span class="lbl">С примечаниями</span><span class="cnt hidden" id="exportCount">0</span></button>
+  <button class="hbtn icon-only" id="btnBook" title="Справочники, правила и настройка подсветки"><svg class="ic"><use href="#i-book"/></svg></button>
+</header>
+
+<!-- мобильные вкладки -->
+<div id="tabbar" role="tablist">
+  <button role="tab" data-mtab="doc" aria-selected="true"><svg class="ic"><use href="#i-file"/></svg>Документ</button>
+  <button role="tab" data-mtab="insp" aria-selected="false"><svg class="ic"><use href="#i-scan"/></svg>Замечания <span class="n" id="mtabCount">0</span></button>
+</div>
+
+<!-- ============ РАБОЧАЯ ОБЛАСТЬ ============ -->
+<main class="workspace" id="workspace" data-mtab="doc">
+  <!-- ЛЕВАЯ ПАНЕЛЬ -->
+  <section class="panel" id="panelLeft" aria-label="Документ">
+    <div id="docsBar" class="docs-bar hidden" role="tablist" aria-label="Пакет документов"></div>
+    <div class="toolbar">
+      <div class="tb-row">
+        <div class="seg" id="viewSeg" role="group" aria-label="Режим просмотра">
+          <button data-mode="view" aria-pressed="true"><svg class="ic"><use href="#i-eye"/></svg>Просмотр</button>
+          <button data-mode="edit" aria-pressed="false"><svg class="ic"><use href="#i-pen"/></svg>Правка</button>
+        </div>
+        <div class="stepper" title="Размер шрифта документа">
+          <button id="fontMinus" aria-label="Уменьшить шрифт">А−</button>
+          <span class="val" id="fontVal">17 px</span>
+          <button id="fontPlus" aria-label="Увеличить шрифт">А+</button>
+        </div>
+        <button class="tbtn" id="btnHl" aria-pressed="true" title="Показывать подсветку замечаний в тексте"><svg class="ic"><use href="#i-eye"/></svg><span>Подсветка</span></button>
+        <button class="tbtn hidden" id="btnPdfPreview" aria-pressed="false" title="Точный просмотр оригинала .docx через OpenOffice / LibreOffice PDF"><svg class="ic"><use href="#i-file"/></svg><span>Оригинал PDF</span></button>
+        <button class="tbtn danger" id="btnClear" title="Очистить документ (с возможностью отмены)"><svg class="ic"><use href="#i-trash"/></svg></button>
+        <span class="char-count" id="charCount">0 зн.</span>
+      </div>
+      <div class="tb-row">
+        <span class="f-label">Фильтры</span>
+        <div class="chips" id="chipRow"></div>
+      </div>
+      <div class="tb-row fmt-bar" id="fmtBar" role="toolbar" aria-label="Форматирование текста">
+        <select class="fmt-sel" id="fmtFont" title="Шрифт документа" aria-label="Шрифт">
+          <option value="PT Serif, Georgia, serif">PT Serif</option>
+          <option value="Times New Roman, serif">Times New Roman</option>
+          <option value="Golos Text, Segoe UI, sans-serif">Golos Text</option>
+          <option value="Arial, sans-serif">Arial</option>
+        </select>
+        <div class="fmt-sep"></div>
+        <button class="fmt-btn" data-cmd="bold" title="Полужирный (Ctrl+B)"><b>Ж</b></button>
+        <button class="fmt-btn" data-cmd="italic" title="Курсив (Ctrl+I)"><i>К</i></button>
+        <button class="fmt-btn" data-cmd="underline" title="Подчёркнутый (Ctrl+U)"><u>Ч</u></button>
+        <button class="fmt-btn" data-cmd="strikeThrough" title="Зачёркнутый"><s>S</s></button>
+        <div class="fmt-sep"></div>
+        <button class="fmt-btn" data-cmd="justifyLeft" title="По левому краю">≡</button>
+        <button class="fmt-btn" data-cmd="justifyCenter" title="По центру">≣</button>
+        <button class="fmt-btn" data-cmd="justifyRight" title="По правому краю">⫸</button>
+        <button class="fmt-btn" data-cmd="justifyFull" title="По ширине">☰</button>
+        <div class="fmt-sep"></div>
+        <button class="fmt-btn" data-cmd="insertUnorderedList" title="Маркированный список">• ≡</button>
+        <button class="fmt-btn" data-cmd="insertOrderedList" title="Нумерованный список">1. ≡</button>
+        <button class="fmt-btn" data-cmd="indent" title="Увеличить отступ">→|</button>
+        <button class="fmt-btn" data-cmd="outdent" title="Уменьшить отступ">|←</button>
+        <div class="fmt-sep"></div>
+        <button class="fmt-btn" data-cmd="removeFormat" title="Очистить форматирование" style="font-weight:500;font-size:12px">Очистить</button>
+      </div>
+    </div>
+    <div class="sheet-scroll" id="sheetScroll">
+      <div class="ruler-wrap" id="rulerWrap" aria-label="Линейка документа">
+        <div class="ruler" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18 см</span></div>
+        <div class="ruler-ctrls">
+          <label>Поля: <input id="rngMargin" type="range" min="24" max="90" value="54"> <span id="valMargin">54 px</span></label>
+          <label>Красная строка: <input id="rngIndent" type="range" min="0" max="48" value="26"> <span id="valIndent">26 px</span></label>
+        </div>
+      </div>
+      <div class="sheet-wrap" id="sheetWrap">
+        <div class="scanline"></div>
+        <div class="sheet" id="sheet" aria-label="Текст документа"></div>
+        <iframe id="pdfFrame" class="hidden" title="Точный предпросмотр документа PDF" style="width:100%;max-width:820px;height:1060px;border:1px solid var(--line);border-radius:4px;background:#fff;box-shadow:var(--sh-md);"></iframe>
+        <div class="sheet hidden" id="editArea" contenteditable="true" spellcheck="false" aria-label="Редактирование текста документа" style="outline:none;white-space:pre-wrap"></div>
+        <div class="page-chip">Страница 1 · А4 · Оформление по ГОСТ Р 7.0.97-2016</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="splitter" role="separator" aria-orientation="vertical" aria-label="Изменить ширину панелей" aria-valuenow="62" aria-valuemin="45" aria-valuemax="72" tabindex="0" title="Потяните, чтобы изменить ширину панелей · двойной клик — сброс"></div>
+
+  <!-- ПРАВАЯ ПАНЕЛЬ (OFFICE TASK PANE) -->
+  <section class="panel" id="panelRight" aria-label="Инспектор замечаний">
+    <div class="insp-head">
+      <div class="ih-row">
+        <span class="ih-title">Правописание и реквизиты <span class="pill" id="inspCount">0</span></span>
+        <span class="grow"></span>
+        <select class="sel" id="catSelect" title="Фильтр по категориям" aria-label="Фильтр по категориям"></select>
+        <select class="sel" id="sortSelect" title="Вид и сортировка" aria-label="Сортировка">
+          <option value="grouped">По типам ошибок</option>
+          <option value="doc">Общий список (по тексту)</option>
+          <option value="crit">Сначала критичные</option>
+        </select>
+      </div>
+      <div class="summary-box" id="summaryBox">
+        <div class="sum-top">
+          <span>Общий блок замечаний к проверке</span>
+          <span id="sumTotal" style="color:var(--blue);font-variant-numeric:tabular-nums;">0 замечаний</span>
+        </div>
+        <div class="sum-grid" id="sumGrid"></div>
+      </div>
+      <div class="itabs" id="inspTabs">
+        <div role="tablist" style="display:flex;gap:4px">
+          <button role="tab" data-tab="active" aria-selected="true">К проверке <span class="n" id="tabActiveN">0</span></button>
+          <button role="tab" data-tab="history" aria-selected="false"><svg class="ic" style="width:13px;height:13px"><use href="#i-clock"/></svg>История <span class="n" id="tabHistN">0</span></button>
+        </div>
+        <button class="btn-all" id="btnAcceptAll" style="flex:none;margin-left:6px" title="Принять все показанные замены (можно отменить)"><svg class="ic" style="width:13px;height:13px"><use href="#i-check"/></svg>Принять все · <span id="acceptAllN">0</span></button>
+      </div>
+      <div class="distbar" id="distBar" aria-hidden="true"></div>
+    </div>
+    <div class="card-list" id="cardList"></div>
+  </section>
+</main>
+
+<!-- ============ ПОДВАЛ ============ -->
+<footer>
+  <span class="hints">
+    <span><kbd>↑↓</kbd> переход</span>
+    <span>·</span>
+    <span><kbd>Enter</kbd> принять</span>
+    <span>·</span>
+    <span><kbd>Del</kbd> пропустить</span>
+    <span>·</span>
+    <span><kbd>Ctrl+Enter</kbd> проверить</span>
+    <span>·</span>
+    <span><kbd>Ctrl+Z</kbd> отмена</span>
+  </span>
+  <button class="f-link" id="btnRefs"><svg class="ic"><use href="#i-book"/></svg><span class="stats-text" id="footerStatsText">Справочники: загрузка…</span><span class="lbl-m" style="display:none">Справочники</span></button>
+  <span class="ver">Редакция: ХМАО — Югра</span>
+</footer>
+
+<!-- ============ ОВЕРЛЕИ ============ -->
+<div class="overlay hidden" id="dropOverlay">
+  <div class="drop-card">
+    <svg class="ic-big ic"><use href="#i-upload"/></svg>
+    <h3>Отпустите файл здесь</h3>
+    <p>.docx или .txt · до 10 МБ · обработка локально, без передачи на сервер</p>
+  </div>
+</div>
+<div class="overlay hidden" id="loadOverlay">
+  <div class="load-card"><svg class="ic spin"><use href="#i-spinner"/></svg>Читаю документ…</div>
+</div>
+
+<div class="overlay hidden" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Справочники и дизайн-система">
+    <div class="m-head">
+      <h2><svg class="ic"><use href="#i-book"/></svg>Справочники и правила</h2>
+      <div class="seg" id="modalSeg">
+        <button data-mview="refs" aria-pressed="true">Справочники</button>
+        <button data-mview="legend" aria-pressed="false">Легенда</button>
+        <button data-mview="faq" aria-pressed="false">FAQ</button>
+        <button data-mview="design" aria-pressed="false">Подсветка</button>
+      </div>
+      <div class="m-search" id="mSearchWrap"><svg class="ic"><use href="#i-search"/></svg><input id="modalSearch" type="text" placeholder="Поиск по справочникам…" aria-label="Поиск по справочникам"></div>
+      <button class="m-close" id="modalClose" aria-label="Закрыть">×</button>
+    </div>
+    <div class="m-body" id="modalBody"></div>
+    <div class="m-foot"><span>Справочники обновлены 27.11.2026</span><span>Источники: реестры Югры (ХМАО — Югра), Росстандарт, РАН</span><span>Региональный контур Югры</span></div>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<input type="file" id="fileInput" class="hidden" accept=".docx,.odt,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,text/plain" multiple>
+
+<script>
+'use strict';
+/* ================================================================
+   ИИ-РЕДАКТОР ДЕЛОВОЙ ПЕРЕПИСКИ · ХМАО — ЮГРА
+   Автономный прототип: движок правил + справочники, импорт/экспорт .docx
+   ================================================================ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const escVis=s=>esc(s).replace(/ /g,'<span class="sp">·</span>');
+const fmt=n=>n.toLocaleString('ru-RU');
+const isL=ch=>!!ch&&/[А-Яа-яЁёA-Za-z]/.test(ch);
+const LS={get(k,d){try{const v=localStorage.getItem('yugra-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('yugra-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------------- КАТЕГОРИИ (палитра WCAG AA) ---------------- */
+const CATS={
+  topo:{label:'Справочник: Топонимы Югры',short:'Топонимы',icon:'pin',c:'#2B579A',ct:'#1E3F73',cb:'#EFF6FC',cbh:'#D8E9FA',critical:true, aa:'7.5:1',src:'Справочник топонимов Югры (ХМАО — Югра)'},
+  fio:{label:'Справочник: ФИО и должности Югры',short:'ФИО и должности',icon:'user',c:'#6B21A8',ct:'#581C87',cb:'#F3E8FF',cbh:'#E9D5FF',critical:true, aa:'7.7:1',src:'Реестр должностных лиц Югры (ХМАО — Югра)'},
+  org:{label:'Справочник: Организации',short:'Организации',icon:'building',c:'#0F766E',ct:'#0D5C56',cb:'#CCFBF1',cbh:'#99F6E4',critical:true, aa:'7.3:1',src:'Реестр органов власти и учреждений Югры'},
+  punct:{label:'Пунктуация',short:'Пунктуация',icon:'comma',c:'#B45309',ct:'#92400E',cb:'#FEF3C7',cbh:'#FDE68A',critical:false,aa:'6.2:1',src:'Правила русской орфографии и пунктуации'},
+  orth:{label:'Орфография',short:'Орфография',icon:'spell',c:'#B91C1C',ct:'#991B1B',cb:'#FEE2E2',cbh:'#FECACA',critical:false,aa:'5.7:1',src:'Русский орфографический словарь РАН'},
+  oov:{label:'Вне словаря',short:'Вне словаря',icon:'alert',c:'#C2410C',ct:'#9A3412',cb:'#FFEDD5',cbh:'#FED7AA',critical:false,aa:'6.0:1',src:'Слова вне базового словаря (опечатки/термины)'},
+  gram:{label:'Грамматика · ГОСТ',short:'Грамматика',icon:'gost',c:'#475569',ct:'#334155',cb:'#F1F5F9',cbh:'#E2E8F0',critical:false,aa:'7.2:1',src:'ГОСТ Р 7.0.97-2016 · грамматические нормы'}
+};
+const CAT_KEYS=Object.keys(CATS);
+const DEFAULT_LINES={topo:'solid',fio:'solid',org:'solid',punct:'dotted',orth:'wavy',oov:'wavy',gram:'dashed'};
+const DEFAULT_COLORS={topo:'#2B579A',fio:'#6B21A8',org:'#0F766E',punct:'#B45309',orth:'#B91C1C',oov:'#C2410C',gram:'#475569'};
+function hexRgba(h,a){const m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);return m?`rgba(${parseInt(m[1],16)},${parseInt(m[2],16)},${parseInt(m[3],16)},${a})`:h;}
+let catCustom=LS.get('cat_custom',{});
+function applyCatCustom(){
+  CAT_KEYS.forEach(k=>{
+    const o=catCustom[k]||{};
+    const col=o.c||DEFAULT_COLORS[k];
+    CATS[k].c=col;
+    CATS[k].ct=col;
+    CATS[k].line=o.line||DEFAULT_LINES[k];
+    CATS[k].bgOn=o.bgOn!==false;
+    CATS[k].cb=CATS[k].bgOn?hexRgba(col,.14):'transparent';
+    CATS[k].cbh=CATS[k].bgOn?hexRgba(col,.24):hexRgba(col,.10);
+  });
+}
+applyCatCustom();
+const CAT_STYLE=k=>{const c=CATS[k];const ln=c.line==='none'?'none':'underline';return `--c:${c.c};--ct:${c.ct};--cb:${c.cb};--cbh:${c.cbh};--cline:${ln};--cstyle:${c.line==='none'?'solid':c.line}`};
+
+/* ---------------- ДЕМО-ПИСЬМО (с реальными ошибками) ---------------- */
+const DEMO=[
+'Департамент информационных технологий и цифрового развития Ханты-Мансийского автономного округа – Югры',
+'ул. Мира, д. 5, г. Ханты-Мансийск, 628006 · тел. (3467) 32-00-00 · depit@admhmao.ru',
+'№ 07-14/2841 от 27.11.2026г.',
+'Начальнику департамента образования и науки автономного округа',
+'Ковршину А. Г.',
+'О предоставлении сведений о цифровизации образовательных организаций',
+'Уважаемый Алексей Григорьевич!',
+'Департамент информационных технологий и цифрового развития Ханты-Мансийского автономного округа – Югры во исполнение поручения Губернатора автономного округа от 12.11.2026 № 118-рп проводит мониторинг оснащения образовательных организаций автономного округа.',
+'В рамках мониторинга запланированы выездные проверки в городах Хантымансийск, Сургут, Нефтьюганск и Пытьях, а также в Октябрьском и Кондинском районах.',
+'Просим Вас в срок до 15 декабря 2026 года представить сведения , подтверждающие готовность подведомственных учреждений к переходу на отечественное программное обеспечение, согласно поручения Губернатора автономного округа.',
+'Информацию необходимо направить в течении декабря текущего года на адрес электронной почты depit@admhmao.ru с пометкой «Мониторинг-2026». Обращаем внимание, что своевремнное предоставление данных является обязательным условием включения учреждения в окружную программу субсидирования.',
+'К настоящему письму прилогается форма отчёта на 3 л. в 1 экз.',
+'Начальник департамента                              А. Г. Коваршин',
+'Исп.: Селиванова М. В., тел. (3467) 32-00-41'
+];
+
+/* ---------------- ДВИЖОК ПРАВИЛ И СПРАВОЧНИКОВ ---------------- */
+function matchCase(found,right){
+  const f=found[0];
+  if(f&&f===f.toUpperCase()&&f!==f.toLowerCase())return right[0].toUpperCase()+right.slice(1);
+  return right;
+}
+const DICT_RULES=[
+  {cat:'topo',wrong:'Хантымансийск',right:'Ханты-Мансийск',code:'СПР-ТОП-001',expl:'Название административного центра округа пишется через дефис: Ханты-Мансийск. Слитное написание не соответствует справочнику топонимов ХМАО – Югры.'},
+  {cat:'topo',wrong:'Нефтьюганск',right:'Нефтеюганск',code:'СПР-ТОП-007',expl:'Верное написание города — Нефтеюганск (от «нефть» и «Юган»). Мягкий знак не используется.'},
+  {cat:'topo',wrong:'Пытьях',right:'Пыть-Ях',code:'СПР-ТОП-014',expl:'Город Пыть-Ях пишется через дефис, обе части — с заглавной буквы (справочник топонимов ХМАО – Югры).'},
+  {cat:'topo',wrong:'Меггион',right:'Мегион',code:'СПР-ТОП-009',expl:'Название города — Мегион, с одной «г». Удвоенная согласная не соответствует справочнику.'},
+  {cat:'fio',wrong:'Ковршину',right:'Коваршину',code:'СПР-ФИО-102',expl:'По реестру должностных лиц: Коваршин Алексей Геннадьевич, начальник Департамента образования и молодежной политики ХМАО – Югры. В фамилии пропущена буква «а».'},
+  {cat:'fio',wrong:'Ковршин',right:'Коваршин',code:'СПР-ФИО-102',expl:'По реестру должностных лиц фамилия пишется «Коваршин». Пропущена буква «а» — критичная ошибка в реквизитах адресата.'},
+  {cat:'fio',wrong:'Григорьевич',right:'Геннадьевич',code:'СПР-ФИО-117',context:/Алексей/,expl:'Отчество в обращении не совпадает со справочником: Коваршин Алексей Геннадьевич (инициалы адресата «А. Г.»). Проверьте именование получателя.'},
+  {cat:'org',wrong:'департамента образования и науки',right:'Департамента образования и молодежной политики',code:'СПР-ОРГ-021',expl:'Официальное наименование по реестру органов власти Югры — Департамент образования и молодежной политики ХМАО – Югры. «Департамент образования и науки» в округе не существует.'},
+  {cat:'org',wrong:'Департамент образования и науки',right:'Департамент образования и молодежной политики',code:'СПР-ОРГ-021',expl:'Официальное наименование по реестру — Департамент образования и молодежной политики ХМАО – Югры. Наименование «Департамент образования и науки» отсутствует в реестре.'},
+  {cat:'org',wrong:'Департамент цифрового развития и информационных технологий',right:'Департамент информационных технологий и цифрового развития',code:'СПР-ОРГ-004',expl:'Порядок слов в официальном наименовании: Департамент информационных технологий и цифрового развития ХМАО – Югры (Депинформтехнологий Югры).'},
+  {cat:'orth',wrong:'прилогается',right:'прилагается',code:'ОРФ-163',expl:'Корень с чередованием -лаг-/-лож-: перед «г» пишется «а» — прилагается. Безударная гласная проверяется формой «прило́жит»? Нет: действует правило чередования.'},
+  {cat:'orth',wrong:'своевремнное',right:'своевременное',code:'ОРФ-208',expl:'Слово «своевременный» образовано от «свое + время»: пропущена гласная «е» — своевременное.'},
+  {cat:'orth',wrong:'в соответсвии',right:'в соответствии',code:'ОРФ-091',expl:'Верное написание — «в соответствии» (соответствие, суффикс -стви-). Пропущена буква «т».'},
+  {cat:'orth',wrong:'расмотреть',right:'рассмотреть',code:'ОРФ-044',expl:'Приставка рас- + корень -смотр-: на стыке пишется двойная «с» — рассмотреть.'}
+];
+const GEN2DAT={'поручения':'поручению','приказа':'приказу','распоряжения':'распоряжению','договора':'договору','плана':'плану','письма':'письму','указа':'указу','постановления':'постановлению'};
+const RX_RULES=[
+  {cat:'punct',re:/ +[,.;:!?]/g,code:'ПУН-01',expl:'Пробел перед знаком препинания не ставится: знак прилегает к предшествующему слову, пробел ставится после знака.',
+   map:m=>({s:m.index,e:m.index+m[0].length,original:m[0],suggestion:m[0].trim()})},
+  {cat:'punct',re:/[,;:](?=[А-Яа-яЁё])/g,code:'ПУН-02',expl:'После запятой перед следующим словом необходим пробел.',
+   map:m=>({s:m.index,e:m.index+1,original:m[0],suggestion:m[0]+' '})},
+  {cat:'punct',re:/[А-Яа-яЁё] {2}[А-Яа-яЁё]/g,code:'ПУН-03',expl:'Двойной пробел между словами заменяется одинарным. Выравнивание реквизитов выполняется табуляцией, а не пробелами.',
+   map:m=>({s:m.index+1,e:m.index+3,original:'  ',suggestion:' '})},
+  {cat:'gram',re:/\d{4}г\./g,code:'ГОСТ 5.10',expl:'Дата оформления документа: между годом и «г.» ставится пробел — 27.11.2026 г. (ГОСТ Р 7.0.97-2016, п. 5.10).',
+   map:m=>({s:m.index,e:m.index+m[0].length,original:m[0],suggestion:m[0].slice(0,4)+' г.'})},
+  {cat:'gram',re:/[Вв] течении(?=\s+(?:января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря|года|срока|месяца|недели|суток|часа|квартала|двух|трёх|трех|пяти|десяти))/g,code:'ГРАМ-034',
+   expl:'Производный предлог со значением времени пишется «в течение» (с «е» на конце). «В течении» — форма существительного «течение» (например, в течении реки).',
+   map:m=>({s:m.index,e:m.index+m[0].length,original:m[0],suggestion:matchCase(m[0],'в течение')})},
+  {cat:'gram',re:/согласно\s+(поручения|приказа|распоряжения|договора|плана|письма|указа|постановления)(?![А-Яа-яЁё])/gi,code:'ГРАМ-012',
+   expl:'Предлог «согласно» требует дательного падежа: согласно (чему?) поручению, приказу, договору. Родительный падеж — грамматическая ошибка.',
+   map:m=>{const noun=m[1];const s=m.index+m[0].length-noun.length;return {s,e:s+noun.length,original:noun,suggestion:matchCase(noun,GEN2DAT[noun.toLowerCase()]||noun)}}}
+];
+const UNSEEN_DEMO=[
+'Департамент дорожного хозяйства и транспорта Ханты-Мансийского автономного округа – Югры',
+'628011, Ханты-Мансийский автономный округ – Югра, г. Сургут, ул. Ленина, д. 12',
+'Телефон: 8(0000)555-01-11',
+'',
+'№ 18-04/912 от 28.11.2026г.',
+'Прокурору округа Рябинину В.И.',
+'Копия: Заречинскому Виктору Станислававичу',
+'',
+'Уважаемые руководитель!',
+'',
+'Информируем что в п. Горноправдинск и с. Саранпуаль завершены мероприятия по обследованию мостовых переходов .',
+'Отчётные ведомости,приложенные к письму, подготовлены согласно графика выездов.',
+'В тоже время по завершению проверки материалы будут направлены в Департамент региональной безопастности и АУ «Институт развития образования».',
+'',
+'С уважением,',
+'Тихомирову Глебу Олеговичу и Озерской Елене Вадимовне',
+'Исполнитель: Сединых Павел Дмитриевич'
+];
+
+const TYPE_TO_CAT={
+  reference_toponym:'topo',
+  reference_fio:'fio',
+  reference_org:'org',
+  punctuation:'punct',
+  spelling:'orth',
+  oov:'oov',
+  grammar:'gram'
+};
+
+function mapGlobalErrorsToParagraphs(paras,apiErrors){
+  const offsets=[];let cur=0;
+  paras.forEach((t,p)=>{offsets.push({p,start:cur,end:cur+t.length});cur+=t.length+1;});
+  const res=[];
+  for(const e of apiErrors){
+    const cat=TYPE_TO_CAT[e.type]||'gram';
+    const seg=offsets.find(o=>e.start>=o.start&&e.end<=o.end);
+    if(!seg)continue;
+    res.push({
+      id:'f'+(state.seq++),
+      p:seg.p,
+      start:e.start-seg.start,
+      end:e.end-seg.start,
+      sourceStart:e.start,
+      sourceEnd:e.end,
+      original:e.error_text,
+      suggestion:e.suggested_text,
+      cat,
+      code:e.rule,
+      expl:e.explanation,
+      srcTitle:CATS[cat].src,
+      status:'pending',
+      resolvedAt:0
+    });
+  }
+  return res;
+}
+
+let checkSeq=0,checkAbort=null,checkDoneTimer=null;
+async function runBackendCheck(paras,seq){
+  const text=paras.join('\n');
+  const useLlm=!!($('#useLlmToggle')&&$('#useLlmToggle').checked);
+  const t0=performance.now();
+  if(checkAbort)try{checkAbort.abort();}catch(e){}
+  checkAbort=new AbortController();
+  try{
+    const resp=await fetch('/api/v1/check',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text,use_llm:useLlm}),
+      signal:checkAbort.signal
+    });
+    if(!resp.ok)throw new Error(`HTTP ${resp.status}`);
+    const data=await resp.json();
+    if(seq!==checkSeq)return null;
+    if(Array.isArray(data.warnings)&&data.warnings.length)toast('warn',esc(data.warnings[0]));
+    const findings=mapGlobalErrorsToParagraphs(paras,data.errors||[]);
+    const ms=typeof data.processing_time_ms==='number'?data.processing_time_ms:(performance.now()-t0);
+    return {findings,ms};
+  }catch(err){
+    if(err&&err.name==='AbortError')return null;
+    if(seq!==checkSeq)return null;
+    toast('err','Ошибка связи с сервером проверки');
+    return {findings:[],ms:0};
+  }
+}
+
+/* ---------------- СОСТОЯНИЕ ---------------- */
+const state={
+  doc:[],findings:[],activeId:null,checked:false,checking:false,lastMs:0,
+  mode:'view',tab:'active',sort:LS.get('sort','grouped'),enabled:new Set(CAT_KEYS),
+  hl:LS.get('hl',true),fontSize:LS.get('font',17),entrance:false,seq:1,
+  mtab:'doc',modal:false,mview:'refs',uploadedFile:null,
+  batchDocs:[],activeDocIndex:-1
+};
+let flash=null,undoSlot=null,editTimer=null,modalOpener=null;
+const byId=id=>state.findings.find(f=>f.id===id);
+const pendingAll=()=>state.findings.filter(f=>f.status==='pending');
+const resolvedAll=()=>state.findings.filter(f=>f.status!=='pending');
+const visiblePending=()=>pendingAll().filter(f=>state.enabled.has(f.cat));
+const critRank=f=>CATS[f.cat].critical?0:1;
+function visibleSorted(){
+  const v=visiblePending();
+  if(state.sort==='crit')v.sort((a,b)=>critRank(a)-critRank(b)||a.p-b.p||a.start-b.start);
+  else v.sort((a,b)=>a.p-b.p||a.start-b.start);
+  return v;
+}
+const tabsMode=()=>window.matchMedia('(max-width:1080px)').matches;
+const snap=()=>({doc:[...state.doc],findings:state.findings.map(f=>({...f})),activeId:state.activeId,checked:state.checked,lastMs:state.lastMs});
+function restoreSnap(s){state.doc=[...s.doc];state.findings=s.findings.map(f=>({...f}));state.activeId=s.activeId;state.checked=s.checked;state.lastMs=s.lastMs;flash=null;update();}
+
+/* ---------------- ТОСТЫ ---------------- */
+function toast(type,msg,opts={}){
+  const box=$('#toasts');
+  while(box.children.length>=3)box.firstChild.remove();
+  const icons={ok:'check',info:'info',warn:'alert',err:'x'};
+  const dur=opts.dur||5500;
+  const el=document.createElement('div');
+  el.className='toast t-'+type;
+  el.innerHTML=`<svg class="ic"><use href="#i-${icons[type]}"/></svg><div class="t-msg">${msg}</div>${opts.undo?'<button class="t-undo">Отменить</button>':''}<button class="t-x" aria-label="Закрыть">×</button><i class="t-bar" style="animation-duration:${dur}ms"></i>`;
+  const kill=()=>{if(!el.parentNode)return;el.classList.add('out');setTimeout(()=>el.remove(),200)};
+  let timer=setTimeout(kill,dur);
+  el.addEventListener('mouseenter',()=>clearTimeout(timer));
+  el.addEventListener('mouseleave',()=>{timer=setTimeout(kill,2200)});
+  el.querySelector('.t-x').addEventListener('click',kill);
+  if(opts.undo)el.querySelector('.t-undo').addEventListener('click',()=>{opts.undo();kill()});
+  box.appendChild(el);
+}
+
+/* ---------------- РЕНДЕР: ЛИСТ ---------------- */
+const sheet=$('#sheet'),editArea=$('#editArea'),sheetScroll=$('#sheetScroll'),sheetWrap=$('#sheetWrap');
+const isContact=t=>t.length<160&&(t.includes('тел.')||t.includes('@'))&&(t.includes('ул.')||t.includes('·'));
+function renderParaHtml(text,p,marks){
+  const segs=marks.map(f=>({s:f.start,e:f.end,f}));
+  if(state.hl&&flash&&flash.p===p&&Date.now()<flash.until)segs.push({s:flash.start,e:flash.end,fl:true});
+  segs.sort((a,b)=>a.s-b.s);
+  let out='',cur=0;
+  for(const g of segs){
+    if(g.s<cur)continue;
+    out+=esc(text.slice(cur,g.s));
+    const frag=esc(text.slice(g.s,g.e));
+    if(g.fl)out+=`<span class="flash-ok">${frag}</span>`;
+    else{const c=CATS[g.f.cat];out+=`<mark class="hl hl-${g.f.cat}${state.activeId===g.f.id?' active':''}" style="${CAT_STYLE(g.f.cat)}" data-id="${g.f.id}" tabindex="0" role="button" title="${esc(c.label)}: «${esc(g.f.original)}» → «${esc(g.f.suggestion)}»">${frag}</mark>`;}
+    cur=g.e;
+  }
+  out+=esc(text.slice(cur));
+  return out||'<br>';
+}
+function renderSheet(){
+  const st=sheetScroll.scrollTop;
+  const isDocEmpty=!state.doc||state.doc.length===0||(state.doc.length===1&&!state.doc[0].trim());
+  if(isDocEmpty&&!state.uploadedFile){
+    sheet.innerHTML=`
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:540px;text-align:center;color:var(--mut);padding:40px 20px;">
+        <svg style="width:56px;height:56px;color:#94A3B8;margin-bottom:14px;"><use href="#i-upload"/></svg>
+        <h3 style="margin:0 0 8px;font-size:18px;color:var(--ink);font-weight:600;">Документ не загружен</h3>
+        <p style="margin:0 0 20px;font-size:13.5px;max-width:380px;line-height:1.5;">Загрузите официальный документ <b>.docx</b> или <b>.txt</b> для проверки, перетащите файл в окно или вставьте текст из буфера обмена.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button class="cta" onclick="$('#fileInput').click()" style="background:var(--blue);color:#fff;border-radius:4px;padding:9px 18px;"><svg class="ic"><use href="#i-upload"/></svg>Загрузить .docx</button>
+          <button class="tbtn" onclick="loadSampleDoc()" style="border:1px solid var(--line2);background:#fff;border-radius:4px;padding:9px 16px;"><svg class="ic"><use href="#i-file"/></svg>Загрузить демо-образец</button>
+        </div>
+      </div>
+    `;
+    sheetScroll.scrollTop=st;
+    return;
+  }
+  const byP={};
+  if(state.hl)visiblePending().forEach(f=>{(byP[f.p]=byP[f.p]||[]).push(f)});
+  let html='';
+  state.doc.forEach((t,i)=>{
+    const cls='para'+(i===0?' p-head':'')+(isContact(t)?' p-contact':'')+(t.length>120?' p-indent':'');
+    html+=`<p class="${cls}" data-p="${i}">${renderParaHtml(t,i,byP[i]||[])}</p>`;
+  });
+  sheet.innerHTML=html;
+  sheetScroll.scrollTop=st;
+}
+function autoGrow(){if(state.mode!=='edit')return;requestAnimationFrame(()=>{editArea.style.height='auto';editArea.style.height=Math.max(1040,editArea.scrollHeight+40)+'px';});}
+let richEditedHtml=null;
+function syncEdit(){
+  const v=state.doc.join('\n');
+  const cur=(editArea.innerText||'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
+  if(richEditedHtml!==null&&editArea.innerHTML===richEditedHtml)return;
+  if(cur!==v||!editArea.innerHTML.trim()){
+    editArea.innerHTML=state.doc.map(p=>`<p style="margin:0 0 .45em;text-indent:var(--sheet-indent,1.6em)">${p?esc(p):'<br>'}</p>`).join('');
+    richEditedHtml=editArea.innerHTML;
+    autoGrow();
+  }
+}
+
+/* ---------------- РЕНДЕР: КАРТОЧКИ ---------------- */
+function cardHtml(f,i){
+  const c=CATS[f.cat],act=state.activeId===f.id;
+  const showCat=state.sort!=='grouped';
+  const hasFix=f.original!==f.suggestion;
+  return `<article class="card${act?' active':''}" style="${CAT_STYLE(f.cat)}" data-id="${f.id}">
+    <div class="card-top">
+      ${showCat?`<span class="cat-badge"><svg class="ic"><use href="#i-${c.icon}"/></svg>${esc(c.short)}</span>`:''}
+      <span style="font-size:11px;color:var(--mut);font-weight:500;">абз. ${f.p+1}${c.critical?' · <span style="color:var(--danger);font-weight:600;">критично</span>':''}</span>
+      <button class="icon-btn jump" data-act="jump" data-id="${f.id}" title="Показать в тексте"><svg class="ic"><use href="#i-target"/></svg></button>
+    </div>
+    <div class="diff" title="Пробелы показаны символом ·">
+      ${hasFix
+        ? `<span class="d-old">${escVis(f.original)}</span><svg class="ic arr"><use href="#i-arrow"/></svg><span class="d-new">${escVis(f.suggestion)}</span>`
+        : `<span class="d-old" style="text-decoration:none;background:var(--cb);color:var(--ct);font-weight:600">${escVis(f.original)}</span>`}
+    </div>
+    <p class="expl">${esc(f.expl)}</p>
+    <div class="card-actions">
+      ${hasFix
+        ? `<button class="btn-accept" data-act="accept" data-id="${f.id}"><svg class="ic"><use href="#i-check"/></svg>Исправить</button>`
+        : `<button class="btn-accept" data-act="addword" data-id="${f.id}" title="Добавить слово в локальный словарь сотрудников"><svg class="ic"><use href="#i-book"/></svg>В словарь</button>`}
+      <button class="btn-dismiss" data-act="dismiss" data-id="${f.id}">Пропустить</button>
+      <button class="ref" style="margin-left:auto;margin-bottom:0;" data-act="ref" data-id="${f.id}" title="${esc(f.srcTitle)}"><svg class="ic"><use href="#i-book"/></svg>Правило</button>
+    </div>
+  </article>`;
+}
+function histHtml(f){
+  const acc=f.status==='accepted';
+  return `<div class="hist" style="${CAT_STYLE(f.cat)}">
+    <svg class="ic st ${f.status}"><use href="#i-${acc?'check':'minus'}"/></svg>
+    <div class="h-diff" title="Пробелы показаны символом ·"><span class="d-old">${escVis(f.original)}</span>${acc?`<svg class="ic arr" style="width:11px;height:11px;color:var(--faint)"><use href="#i-arrow"/></svg><span class="d-new">${escVis(f.suggestion)}</span>`:'<span class="h-skip">— отклонено</span>'}</div>
+    <button class="h-btn" data-act="${acc?'revert':'restore'}" data-id="${f.id}">${acc?'Отменить':'Вернуть'}</button>
+  </div>`;
+}
+const emptyDone=()=>{
+  const a=resolvedAll().filter(f=>f.status==='accepted').length,d=resolvedAll().length-a;
+  return `<div class="empty">
+    <svg class="big draw" viewBox="0 0 24 24" fill="none" stroke="#0E7A4C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l7.5 3.2v5.4c0 5.3-3.7 8.5-7.5 10.4-3.8-1.9-7.5-5.1-7.5-10.4V5.7L12 2.5z" stroke="#BFE0CE"/><path d="M8.5 12l2.5 2.5 5-5.5" stroke-width="1.9"/></svg>
+    <h3>Ошибок не обнаружено</h3>
+    <p>Документ соответствует справочникам и нормам. Можно отправлять адресату или выгрузить файл.</p>
+    ${a+d>0?`<div class="stats"><span class="a">Принято правок: ${a}</span><span class="d">Отклонено: ${d}</span></div>`:''}
+    <div class="row">
+      <button class="btn-green" data-act="export"><svg class="ic" style="width:13px;height:13px"><use href="#i-download"/></svg>Скачать .docx</button>
+      <button class="btn-soft" data-act="recheck"><svg class="ic" style="width:13px;height:13px"><use href="#i-sparkles"/></svg>Проверить снова</button>
+      ${a+d>0?'<button class="btn-soft" data-act="openHistory"><svg class="ic" style="width:13px;height:13px"><use href="#i-clock"/></svg>История</button>':''}
+    </div>
+  </div>`;
+};
+const emptyFiltered=()=>`<div class="empty">
+  <svg class="big" viewBox="0 0 24 24" fill="none" stroke="#93A1B5" stroke-width="1.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+  <h3>Нет замечаний в выбранных категориях</h3><p>Включите другие категории фильтров, чтобы увидеть остальные замечания.</p>
+  <div class="row"><button class="btn-soft" data-act="resetFilters">Показать все категории</button></div></div>`;
+const emptyPrompt=()=>`<div class="empty">
+  <svg class="big" viewBox="0 0 24 24" fill="none" stroke="#93A1B5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7V3zM14 3v5h5M10 12h6M10 16h4"/></svg>
+  <h3>Документ ещё не проверен</h3><p>Загрузите .docx, вставьте текст или нажмите «Проверить текст».</p>
+  <div class="row"><button class="btn-green" data-act="recheck"><svg class="ic" style="width:13px;height:13px"><use href="#i-sparkles"/></svg>Проверить текст</button></div></div>`;
+const emptyHistory=()=>`<div class="empty">
+  <svg class="big" viewBox="0 0 24 24" fill="none" stroke="#93A1B5" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>
+  <h3>История пуста</h3><p>Принятые и отклонённые замечания появятся здесь — каждое действие можно отменить.</p></div>`;
+function renderSummaryBox(){
+  const pend=pendingAll();
+  const counts={};CAT_KEYS.forEach(k=>counts[k]=0);
+  pend.forEach(f=>counts[f.cat]++);
+  $('#sumTotal').textContent=`Всего к проверке: ${pend.length}`;
+  $('#sumGrid').innerHTML=CAT_KEYS.map(k=>{
+    const c=CATS[k],n=counts[k];
+    return `<button class="sum-item${n===0?' zero':''}" data-cat="${k}" style="--cc:${c.c}" title="Показать только: ${esc(c.label)}">
+      <span class="s-l"><span class="s-d" style="background:${c.c}"></span>${esc(c.short)}</span>
+      <span class="s-n">${n}</span>
+    </button>`;
+  }).join('');
+}
+function renderCards(){
+  const list=$('#cardList');const st=list.scrollTop;
+  let html='';
+  if(state.tab==='active'){
+    const vis=visibleSorted();
+    if(!state.checked)html=emptyPrompt();
+    else if(pendingAll().length===0)html=emptyDone();
+    else if(vis.length===0)html=emptyFiltered();
+    else if(state.sort==='grouped'){
+      CAT_KEYS.forEach(k=>{
+        const groupItems=vis.filter(f=>f.cat===k);
+        if(!groupItems.length)return;
+        const c=CATS[k];
+        html+=`<div class="group-head" style="--c:${c.c}"><span class="g-l"><span class="g-dot"></span>${esc(c.label)}</span><span class="g-cnt">${groupItems.length}</span></div>`;
+        html+=groupItems.map((f,i)=>cardHtml(f,i)).join('');
+      });
+    }
+    else html=vis.map((f,i)=>cardHtml(f,i)).join('');
+  }else{
+    const h=resolvedAll().sort((a,b)=>b.resolvedAt-a.resolvedAt);
+    html=h.length?h.map(histHtml).join(''):emptyHistory();
+  }
+  list.innerHTML=html;list.scrollTop=st;
+  state.entrance=false;
+}
+
+/* ---------------- РЕНДЕР: ПАНЕЛИ И ШАПКА ---------------- */
+function renderHeader(){
+  const n=pendingAll().length;
+  const dot=$('#badgeDot'),txt=$('#badgeText'),cmp=$('#badgeCompact');
+  if(state.checking){dot.className='dot busy';txt.textContent='Проверка…';cmp.textContent='…';}
+  else if(!state.checked){dot.className='dot';txt.textContent='Готов к проверке';cmp.textContent='—';}
+  else{
+    dot.className='dot '+(n===0?'ok':'warn');
+    txt.textContent=n===0?'Ошибок не найдено':`Замечаний: ${n}`;
+    cmp.textContent=`${n}`;
+  }
+  $('#btnCheck').disabled=state.checking;
+  $('#checkIc').classList.toggle('spin',state.checking);
+  $('#checkIc').innerHTML=`<use href="#i-${state.checking?'spinner':'sparkles'}"/>`;
+  $('#checkLbl').textContent=state.checking?'Проверяю…':'Проверить текст';
+  const ec=$('#exportCount');ec.textContent=n;ec.classList.toggle('hidden',n===0);
+  $('#btnExport').title=`Скачать .docx со встроенными комментариями Word (${n})`;
+}
+function renderChips(){
+  const counts={};CAT_KEYS.forEach(k=>counts[k]=0);
+  pendingAll().forEach(f=>counts[f.cat]++);
+  const all=state.enabled.size===CAT_KEYS.length;
+  let html=`<button class="chip all" data-cat="all" aria-pressed="${all}">Все</button>`;
+  CAT_KEYS.forEach(k=>{
+    const c=CATS[k],on=state.enabled.has(k);
+    html+=`<button class="chip" data-cat="${k}" style="--cc:${c.c}" aria-pressed="${on}" title="${esc(c.label)}"><span class="cd" style="background:${c.c}"></span>${esc(c.short)}<span class="cn">${counts[k]}</span></button>`;
+  });
+  $('#chipRow').innerHTML=html;
+}
+function renderDist(){
+  const bar=$('#distBar');const p=pendingAll();
+  if(!p.length){bar.classList.add('hidden');return}
+  bar.classList.remove('hidden');
+  const counts={};p.forEach(f=>counts[f.cat]=(counts[f.cat]||0)+1);
+  bar.innerHTML=CAT_KEYS.filter(k=>counts[k]).map(k=>
+    `<span class="${state.enabled.has(k)?'':'dim'}" style="width:${(counts[k]/p.length*100).toFixed(1)}%;background:${CATS[k].c}"></span>`).join('');
+}
+let pdfPreviewUrl=null,pdfPreviewOn=false;
+function resetPdfPreview(){
+  pdfPreviewOn=false;
+  if(pdfPreviewUrl){URL.revokeObjectURL(pdfPreviewUrl);pdfPreviewUrl=null;}
+  const pf=$('#pdfFrame'),btn=$('#btnPdfPreview');
+  if(pf){pf.src='about:blank';pf.classList.add('hidden');}
+  if(btn)btn.setAttribute('aria-pressed','false');
+  sheet.classList.toggle('hidden',state.mode!=='view');
+}
+async function togglePdfPreview(){
+  const btn=$('#btnPdfPreview'),pf=$('#pdfFrame');
+  if(!state.uploadedFile)return;
+  if(pdfPreviewOn){resetPdfPreview();return;}
+  try{
+    btn.disabled=true;
+    const fd=new FormData();fd.append('file',state.uploadedFile);
+    const r=await fetch('/api/v1/preview-pdf',{method:'POST',body:fd});
+    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.detail||'Ошибка рендеринга PDF');}
+    const blob=await r.blob();
+    if(pdfPreviewUrl)URL.revokeObjectURL(pdfPreviewUrl);
+    pdfPreviewUrl=URL.createObjectURL(blob);
+    pf.src=pdfPreviewUrl;
+    pf.classList.remove('hidden');
+    sheet.classList.add('hidden');editArea.classList.add('hidden');
+    pdfPreviewOn=true;btn.setAttribute('aria-pressed','true');
+  }catch(err){toast('warn',err.message);}
+  finally{btn.disabled=false;}
+}
+function renderCounts(){
+  const bp=$('#btnPdfPreview');
+  if(bp){const hasDocx=!!(state.uploadedFile&&/\.docx?$/i.test(state.uploadedFile.name));bp.classList.toggle('hidden',!hasDocx);if(!hasDocx&&pdfPreviewOn)resetPdfPreview();}
+  const text=state.doc.join('\n');
+  const words=(text.match(/[А-Яа-яЁёA-Za-z0-9]+(?:[-–][А-Яа-яЁёA-Za-z0-9]+)*/g)||[]).length;
+  $('#charCount').textContent=`${fmt(text.length)} зн. · ${fmt(words)} сл. · ${state.doc.length} абз.`;
+  $('#fontVal').textContent=state.fontSize+' px';
+  $('#fontMinus').disabled=state.fontSize<=15;
+  $('#fontPlus').disabled=state.fontSize>=21;
+  document.documentElement.style.setProperty('--doc-size',state.fontSize+'px');
+  $('#btnHl').setAttribute('aria-pressed',state.hl);
+  $('#btnHl').querySelector('use').setAttribute('href',state.hl?'#i-eye':'#i-eyeoff');
+}
+function renderInspHead(){
+  const total=pendingAll().length,vis=visiblePending().length;
+  $('#inspCount').textContent=state.enabled.size===CAT_KEYS.length?total:`${vis} из ${total}`;
+  $('#tabActiveN').textContent=total;
+  $('#tabHistN').textContent=resolvedAll().length;
+  $('#mtabCount').textContent=total;
+  $('#acceptAllN').textContent=vis;
+  $('#btnAcceptAll').disabled=vis===0||state.checking;
+  document.querySelectorAll('#inspTabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===state.tab));
+  const sel=$('#catSelect');const counts={};CAT_KEYS.forEach(k=>counts[k]=0);pendingAll().forEach(f=>counts[f.cat]++);
+  let opts=`<option value="all">Все категории</option>`+CAT_KEYS.map(k=>`<option value="${k}">${esc(CATS[k].short)} · ${counts[k]}</option>`).join('');
+  const sz=state.enabled.size;
+  if(sz>1&&sz<CAT_KEYS.length)opts+=`<option value="custom">Выбрано: ${sz}/6</option>`;
+  sel.innerHTML=opts;
+  sel.value=sz===CAT_KEYS.length?'all':(sz===1?[...state.enabled][0]:'custom');
+  $('#sortSelect').value=state.sort;
+}
+function renderTabs(){
+  $('#workspace').dataset.mtab=state.mtab;
+  document.querySelectorAll('#tabbar [data-mtab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.mtab===state.mtab));
+  document.querySelectorAll('#viewSeg [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===state.mode));
+  sheet.classList.toggle('hidden',state.mode!=='view'||pdfPreviewOn);
+  editArea.classList.toggle('hidden',state.mode!=='edit');
+  const pf=$('#pdfFrame');if(pf)pf.classList.toggle('hidden',!(state.mode==='view'&&pdfPreviewOn));
+}
+function update(){
+  renderHeader();renderChips();renderDist();renderCounts();renderTabs();renderInspHead();renderSummaryBox();
+  if(state.mode==='view')renderSheet();else syncEdit();
+  renderCards();
+}
+
+/* ---------------- ВЫДЕЛЕНИЕ И НАВИГАЦИЯ ---------------- */
+function scrollToMark(id){
+  const f=byId(id);if(!f)return;
+  let el=sheet.querySelector(`mark[data-id="${id}"]`);
+  if(!el)el=sheet.querySelector(`p[data-p="${f.p}"]`);
+  if(el){el.scrollIntoView({block:'center',behavior:'smooth'});
+    if(el.tagName==='MARK'){el.classList.remove('pulse');requestAnimationFrame(()=>el.classList.add('pulse'));}}
+}
+function scrollToCard(id){
+  const el=$('#cardList').querySelector(`.card[data-id="${id}"]`);
+  if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function select(id,opts={}){
+  state.activeId=id;update();
+  requestAnimationFrame(()=>{
+    if(opts.mark)scrollToMark(id);
+    if(opts.card)scrollToCard(id);
+  });
+}
+function nextAfter(oldId){
+  const old=byId(oldId);const list=visibleSorted();
+  if(!list.length)return null;
+  if(!old)return list[0].id;
+  const after=list.find(f=>f.p>old.p||(f.p===old.p&&f.start>=old.start));
+  return (after||list[0]).id;
+}
+function nav(dir){
+  const list=visibleSorted();if(!list.length)return;
+  const ids=list.map(f=>f.id);
+  let i=ids.indexOf(state.activeId);
+  i=i<0?(dir>0?0:ids.length-1):(i+dir+ids.length)%ids.length;
+  state.tab='active';
+  select(ids[i],{mark:true,card:true});
+}
+
+/* ---------------- ДЕЙСТВИЯ НАД ЗАМЕЧАНИЯМИ ---------------- */
+function applyAccept(f){
+  const text=state.doc[f.p];
+  if(text.slice(f.start,f.end)!==f.original)return false;
+  const oldEnd=f.end;
+  state.doc[f.p]=text.slice(0,f.start)+f.suggestion+text.slice(oldEnd);
+  const delta=f.suggestion.length-(oldEnd-f.start);
+  for(const g of state.findings){if(g!==f&&g.p===f.p&&g.start>=oldEnd){g.start+=delta;g.end+=delta;}}
+  f.end=f.start+f.suggestion.length;f.status='accepted';f.resolvedAt=Date.now();
+  flash={p:f.p,start:f.start,end:f.end,until:Date.now()+1400,token:Math.random()};
+  const tok=flash.token;
+  setTimeout(()=>{if(flash&&flash.token===tok){flash=null;if(state.mode==='view')renderSheet();}},1450);
+  return true;
+}
+function acceptFinding(id){
+  const f=byId(id);if(!f||f.status!=='pending')return;
+  const nxt=nextAfter(id);
+  if(!applyAccept(f)){silentCheck();toast('warn','Текст изменился — список замечаний обновлён');return;}
+  state.activeId=nxt;
+  undoSlot={fn:()=>revertFinding(id)};
+  update();
+  requestAnimationFrame(()=>{if(nxt){scrollToCard(nxt);scrollToMark(nxt);}});
+  toast('ok',`Замена принята: <b>«${esc(f.original)}» → «${esc(f.suggestion)}»</b>`,{undo:()=>revertFinding(id)});
+}
+function revertFinding(id,silent){
+  const f=byId(id);if(!f||f.status!=='accepted')return;
+  const text=state.doc[f.p];
+  if(text.slice(f.start,f.end)!==f.suggestion){silentCheck();toast('warn','Текст изменился — список замечаний обновлён');return;}
+  const oldEnd=f.end;
+  state.doc[f.p]=text.slice(0,f.start)+f.original+text.slice(oldEnd);
+  const delta=f.original.length-(oldEnd-f.start);
+  for(const g of state.findings){if(g!==f&&g.p===f.p&&g.start>=oldEnd){g.start+=delta;g.end+=delta;}}
+  f.end=f.start+f.original.length;f.status='pending';f.resolvedAt=0;
+  state.activeId=id;state.tab='active';flash=null;
+  update();requestAnimationFrame(()=>{scrollToCard(id);scrollToMark(id);});
+  if(!silent)toast('info','Правка отменена — замечание возвращено в работу');
+}
+function dismissFinding(id){
+  const f=byId(id);if(!f||f.status!=='pending')return;
+  const nxt=nextAfter(id);
+  f.status='dismissed';f.resolvedAt=Date.now();
+  state.activeId=nxt;
+  undoSlot={fn:()=>restoreFinding(id)};
+  update();requestAnimationFrame(()=>{if(nxt){scrollToCard(nxt);scrollToMark(nxt);}});
+  toast('info',`Замечание отклонено: «${esc(f.original)}»`,{undo:()=>restoreFinding(id)});
+}
+function restoreFinding(id){
+  const f=byId(id);if(!f||f.status!=='dismissed')return;
+  f.status='pending';f.resolvedAt=0;state.activeId=id;state.tab='active';
+  update();requestAnimationFrame(()=>{scrollToCard(id);scrollToMark(id);});
+  toast('info','Замечание возвращено в работу');
+}
+function acceptAllVisible(){
+  const list=visibleSorted();if(!list.length)return;
+  const s=snap();
+  const ordered=[...list].sort((a,b)=>b.p-a.p||b.start-a.start);
+  let n=0;ordered.forEach(f=>{if(f.original!==f.suggestion&&applyAccept(f))n++;});
+  state.activeId=null;
+  undoSlot={fn:()=>restoreSnap(s)};
+  update();
+  toast('ok',`Принято правок: <b>${n}</b>`,{undo:()=>restoreSnap(s),dur:7000});
+}
+
+/* ---------------- ПРОВЕРКА ---------------- */
+async function silentCheck(){
+  const seq=++checkSeq;
+  clearTimeout(checkDoneTimer);
+  const r=await runBackendCheck(state.doc,seq);
+  if(!r||seq!==checkSeq)return;
+  state.findings=r.findings;state.lastMs=r.ms;state.checked=true;
+  const vis=visibleSorted();
+  state.activeId=vis.length?vis[0].id:null;
+  flash=null;update();
+}
+async function manualCheck(){
+  const seq=++checkSeq;
+  clearTimeout(checkDoneTimer);
+  state.checking=true;renderHeader();
+  if(state.mode==='view')sheetWrap.classList.add('scanning');
+  const r=await runBackendCheck(state.doc,seq);
+  if(!r||seq!==checkSeq){
+    if(seq===checkSeq){state.checking=false;sheetWrap.classList.remove('scanning');renderHeader();}
+    return;
+  }
+  checkDoneTimer=setTimeout(()=>{
+    if(seq!==checkSeq)return;
+    sheetWrap.classList.remove('scanning');
+    state.checking=false;state.entrance=true;state.tab='active';
+    state.findings=r.findings;state.lastMs=r.ms;state.checked=true;
+    const vis=visibleSorted();
+    state.activeId=vis.length?vis[0].id:null;
+    flash=null;update();
+  },180);
+}
+
+/* ---------------- ЗАГРУЗКА / ОЧИСТКА / ОБРАЗЕЦ ---------------- */
+function loadParagraphs(paras,label,withUndo){
+  const s=snap();
+  richEditedHtml=null;
+  state.doc=paras.length?paras:[''];
+  state.mode='view';state.tab='active';flash=null;
+  if(withUndo)undoSlot={fn:()=>restoreSnap(s)};
+  update();manualCheck();
+  if(label)toast('ok',label,withUndo?{undo:()=>restoreSnap(s)}:{});
+}
+function loadSample(){
+  state.uploadedFile=null;
+  if(state.doc.join('\n')===DEMO.join('\n')){manualCheck();return;}
+  loadParagraphs(DEMO.slice(),'Загружено демо-письмо с типовыми ошибками',true);
+}
+function loadUnseen(){
+  state.uploadedFile=null;
+  loadParagraphs(UNSEEN_DEMO.slice(),'Загружен стресс-тест с новыми ошибками',true);
+}
+function clearDoc(){
+  const s=snap();
+  state.doc=[''];state.findings=[];state.checked=false;state.activeId=null;state.mode='edit';flash=null;
+  undoSlot={fn:()=>restoreSnap(s)};
+  update();autoGrow();editArea.focus();
+  toast('warn','Документ очищен',{undo:()=>restoreSnap(s)});
+}
+
+/* ---------------- ZIP: ЗАПИСЬ (STORE) ---------------- */
+const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c;}return t;})();
+function crc32(d){let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=CRC_TABLE[(c^d[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function makeZip(files){
+  const enc=new TextEncoder();const parts=[],central=[];let offset=0;
+  const now=new Date();
+  const dosTime=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
+  const dosDate=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+  for(const f of files){
+    const name=enc.encode(f.name),data=f.data,crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);
+    lh.setUint16(8,0,true);lh.setUint16(10,dosTime,true);lh.setUint16(12,dosDate,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);
+    lh.setUint16(26,name.length,true);lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),name,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);
+    ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,dosTime,true);ch.setUint16(14,dosDate,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);
+    ch.setUint16(28,name.length,true);ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),name);
+    offset+=30+name.length+data.length;
+  }
+  let cdSize=0;central.forEach(p=>cdSize+=p.length);
+  const eo=new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true);eo.setUint16(8,files.length,true);eo.setUint16(10,files.length,true);
+  eo.setUint32(12,cdSize,true);eo.setUint32(16,offset,true);
+  const all=[...parts,...central,new Uint8Array(eo.buffer)];
+  let total=0;all.forEach(p=>total+=p.length);
+  const out=new Uint8Array(total);let o=0;all.forEach(p=>{out.set(p,o);o+=p.length;});
+  return out;
+}
+
+/* ---------------- ЭКСПОРТ .DOCX С КОММЕНТАРИЯМИ WORD ---------------- */
+const escXml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+const W_NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+function runXml(text,color,bold){
+  if(!text)return '';
+  const rPr=(bold?'<w:b/>':'')+(color?`<w:color w:val="${color}"/>`:'');
+  return `<w:r>${rPr?`<w:rPr>${rPr}</w:rPr>`:''}<w:t xml:space="preserve">${escXml(text)}</w:t></w:r>`;
+}
+async function exportDocx(withComments = true){
+  if(state.uploadedFile){
+    try{
+      const fd=new FormData();fd.append('file',state.uploadedFile);
+      const replacements=resolvedAll()
+        .filter(f=>f.status==='accepted'&&f.sourceStart!=null&&f.sourceEnd!=null)
+        .map(f=>({start:f.sourceStart,end:f.sourceEnd,original:f.original,suggested:f.suggestion}));
+      fd.append('replacements',JSON.stringify(replacements));
+      fd.append('include_comments', withComments ? 'true' : 'false');
+      const useLlm=!!($('#useLlmToggle')&&$('#useLlmToggle').checked);
+      const resp=await fetch(`/api/v1/check-file?use_llm=${useLlm}&include_comments=${withComments}`,{method:'POST',body:fd});
+      const blob=await resp.blob();
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+      const prefix = withComments ? 'annotated_' : 'clean_';
+      a.download=`${prefix}${state.uploadedFile.name}`;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      toast('ok', withComments ? `Исходный .docx сохранён с примечаниями Word` : `Чистый .docx без примечаний сохранён (правки применены)`);
+      return;
+    }catch(err){toast('err','Ошибка экспорта .docx с сервера');return;}
+  }
+  try{
+    const pend=withComments ? pendingAll().sort((a,b)=>a.p-b.p||a.start-b.start) : [];
+    const byP={};pend.forEach((f,i)=>{f._cid=i;(byP[f.p]=byP[f.p]||[]).push(f)});
+    const iso=new Date().toISOString().replace(/\.\d+Z$/,'Z');
+    const parasXml=state.doc.map((text,i)=>{
+      const fs=byP[i]||[];let runs='',cur=0;
+      for(const f of fs){
+        runs+=runXml(text.slice(cur,f.start),null,i===0);
+        if(withComments){
+          runs+=`<w:commentRangeStart w:id="${f._cid}"/>`;
+          runs+=runXml(text.slice(f.start,f.end),CATS[f.cat].c.slice(1),i===0);
+          runs+=`<w:commentRangeEnd w:id="${f._cid}"/><w:r><w:rPr><w:rStyle w:val="CommentReference"/></w:rPr><w:commentReference w:id="${f._cid}"/></w:r>`;
+        } else {
+          runs+=runXml(text.slice(f.start,f.end),null,i===0);
+        }
+        cur=f.end;
+      }
+      runs+=runXml(text.slice(cur),null,i===0);
+      const pPr=`<w:pPr>${i===0?'<w:jc w:val="center"/>':''}${text.length>120?'<w:ind w:firstLine="709"/>':''}<w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr>`;
+      return `<w:p>${pPr}${runs}</w:p>`;
+    }).join('');
+    const documentXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="${W_NS}"><w:body>${parasXml}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+    const stylesXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="${W_NS}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:lang w:val="ru-RU"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="character" w:styleId="CommentReference"><w:name w:val="annotation reference"/><w:rPr><w:sz w:val="16"/><w:vertAlign w:val="superscript"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="CommentText"><w:name w:val="annotation text"/><w:rPr><w:sz w:val="20"/></w:rPr></w:style></w:styles>`;
+    const enc=new TextEncoder();
+    let zipFiles = [];
+    if(withComments){
+      const commentsXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:comments xmlns:w="${W_NS}">${pend.map(f=>`<w:comment w:id="${f._cid}" w:author="ИИ-Редактор · Югра" w:initials="ИИ" w:date="${iso}"><w:p><w:pPr><w:pStyle w:val="CommentText"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">${escXml(`[${CATS[f.cat].short} · ${f.code}] `)}</w:t></w:r><w:r><w:t xml:space="preserve">${escXml(`Заменить «${f.original}» на «${f.suggestion}». ${f.expl} Источник: ${f.srcTitle}.`)}</w:t></w:r></w:p></w:comment>`).join('')}</w:comments>`;
+      const contentTypes=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+      const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+      const docRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+      zipFiles=[
+        {name:'[Content_Types].xml',data:enc.encode(contentTypes)},
+        {name:'_rels/.rels',data:enc.encode(rels)},
+        {name:'word/document.xml',data:enc.encode(documentXml)},
+        {name:'word/comments.xml',data:enc.encode(commentsXml)},
+        {name:'word/styles.xml',data:enc.encode(stylesXml)},
+        {name:'word/_rels/document.xml.rels',data:enc.encode(docRels)}
+      ];
+    } else {
+      const contentTypes=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+      const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+      const docRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+      zipFiles=[
+        {name:'[Content_Types].xml',data:enc.encode(contentTypes)},
+        {name:'_rels/.rels',data:enc.encode(rels)},
+        {name:'word/document.xml',data:enc.encode(documentXml)},
+        {name:'word/styles.xml',data:enc.encode(stylesXml)},
+        {name:'word/_rels/document.xml.rels',data:enc.encode(docRels)}
+      ];
+    }
+    const zip=makeZip(zipFiles);
+    const blob=new Blob([zip],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    const d=new Date(),pad=n=>String(n).padStart(2,'0');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    const docPrefix = withComments ? 'Рецензия_' : 'Чистый_';
+    a.download=`${docPrefix}Документ_Югра_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.docx`;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast('ok', withComments ? `Файл .docx сохранён · комментариев Word: <b>${pend.length}</b>` : `Чистый файл .docx сохранён без комментариев!`);
+  }catch(err){toast('err','Не удалось сформировать .docx: '+esc(err.message||err));}
+}
+
+/* ---------------- ИМПОРТ .DOCX / .TXT ---------------- */
+async function readDocx(buf){
+  const u8=new Uint8Array(buf),dv=new DataView(buf);
+  let eo=-1;const min=Math.max(0,u8.length-22-65536);
+  for(let i=u8.length-22;i>=min;i--){if(dv.getUint32(i,true)===0x06054b50){eo=i;break;}}
+  if(eo<0)throw new Error('файл не похож на .docx (ZIP не найден)');
+  const count=dv.getUint16(eo+10,true);let ptr=dv.getUint32(eo+16,true);
+  let entry=null;
+  for(let i=0;i<count;i++){
+    if(dv.getUint32(ptr,true)!==0x02014b50)break;
+    const method=dv.getUint16(ptr+10,true),csize=dv.getUint32(ptr+20,true);
+    const nlen=dv.getUint16(ptr+28,true),elen=dv.getUint16(ptr+30,true),clen=dv.getUint16(ptr+32,true);
+    const lho=dv.getUint32(ptr+42,true);
+    const name=new TextDecoder().decode(u8.subarray(ptr+46,ptr+46+nlen));
+    if(name==='word/document.xml'){entry={method,csize,lho};break;}
+    ptr+=46+nlen+elen+clen;
+  }
+  if(!entry)throw new Error('внутри .docx не найден word/document.xml');
+  const nlen=dv.getUint16(entry.lho+26,true),elen=dv.getUint16(entry.lho+28,true);
+  const start=entry.lho+30+nlen+elen;
+  const comp=u8.subarray(start,start+entry.csize);
+  let bytes;
+  if(entry.method===0)bytes=comp;
+  else if(entry.method===8){
+    if(typeof DecompressionStream==='undefined')throw new Error('браузер не поддерживает распаковку .docx — сохраните файл как .txt или вставьте текст');
+    const stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+  }else throw new Error('неподдерживаемый метод сжатия .docx');
+  const xml=new TextDecoder().decode(bytes);
+  const dom=new DOMParser().parseFromString(xml,'application/xml');
+  if(dom.getElementsByTagName('parsererror').length)throw new Error('не удалось разобрать XML документа');
+  const ps=dom.getElementsByTagNameNS(W_NS,'p');
+  const paras=[];
+  for(const p of ps){
+    let s='';
+    const walk=node=>{for(const ch of node.childNodes){
+      if(ch.nodeType!==1)continue;
+      if(ch.localName==='t')s+=ch.textContent;
+      else if(ch.localName==='tab')s+='\t';
+      else if(ch.localName==='br'||ch.localName==='cr')s+='\n';
+      else walk(ch);
+    }};
+    walk(p);
+    s.split('\n').forEach(x=>paras.push(x));
+  }
+  while(paras.length&&paras[paras.length-1].trim()==='')paras.pop();
+  if(!paras.length)throw new Error('документ пуст');
+  return paras;
+}
+const loadOverlay=$('#loadOverlay');
+function showOverlay(el){el.classList.remove('hidden');requestAnimationFrame(()=>el.classList.add('open'));}
+function hideOverlay(el){el.classList.remove('open');setTimeout(()=>el.classList.add('hidden'),180);}
+
+let docSearchQuery='';
+function renderDocsBar(){
+  const bar=$('#docsBar');
+  if(!bar)return;
+  if(!state.batchDocs||state.batchDocs.length<=1){
+    bar.classList.add('hidden');
+    bar.innerHTML='';
+    return;
+  }
+  bar.classList.remove('hidden');
+  const q=docSearchQuery.toLowerCase().trim();
+  const filtered=state.batchDocs
+    .map((d,idx)=>({...d,originalIdx:idx}))
+    .filter(d=>!q||d.name.toLowerCase().includes(q));
+
+  bar.innerHTML=`
+    <input type="text" id="docSearchInput" class="docs-search" placeholder="Поиск документа…" value="${esc(docSearchQuery)}" title="Поиск документа в пакете">
+    <button class="docs-nav-btn" id="docsScrollLeft" title="Прокрутить документы влево">‹</button>
+    <div class="docs-scroll-wrap" id="docsScrollWrap">
+      ${filtered.length?filtered.map(d=>`
+        <button class="doc-tab ${d.originalIdx===state.activeDocIndex?'active':''}" data-doc-idx="${d.originalIdx}" title="${esc(d.name)}">
+          <span>📄 ${esc(d.name.length>20?d.name.slice(0,18)+'…':d.name)}</span>
+          <span class="tab-badge">${d.findings?d.findings.length:'0'}</span>
+          <span class="doc-tab-close" data-close-doc="${d.originalIdx}" title="Удалить этот документ из списка">×</span>
+        </button>
+      `).join(''):'<span style="font-size:12px;color:var(--mut);padding:0 6px;">Не найдено</span>'}
+    </div>
+    <button class="docs-nav-btn" id="docsScrollRight" title="Прокрутить документы вправо">›</button>
+    <button class="docs-clear" id="docsClearBtn" title="Сбросить пакет документов">Закрыть пакет ×</button>
+  `;
+}
+
+function closeBatchDoc(idx){
+  if(idx<0||idx>=state.batchDocs.length)return;
+  const removedName=state.batchDocs[idx].name;
+  state.batchDocs.splice(idx,1);
+  if(state.batchDocs.length<=1){
+    if(state.batchDocs.length===1){
+      switchBatchDoc(0);
+    }else{
+      state.batchDocs=[];
+      state.activeDocIndex=-1;
+      state.doc=[''];
+      state.uploadedFile=null;
+      state.findings=[];
+      state.checked=false;
+      renderDocsBar();
+      update();
+    }
+    toast('info',`Документ «${esc(removedName)}» закрыт`);
+    return;
+  }
+  let nextIdx=state.activeDocIndex;
+  if(nextIdx>=state.batchDocs.length)nextIdx=state.batchDocs.length-1;
+  switchBatchDoc(nextIdx);
+  toast('info',`Документ «${esc(removedName)}» закрыт`);
+}
+
+function switchBatchDoc(idx){
+  if(idx<0||idx>=state.batchDocs.length)return;
+  state.activeDocIndex=idx;
+  const d=state.batchDocs[idx];
+  resetPdfPreview();
+  richEditedHtml=null;
+  state.uploadedFile=d.file||null;
+  state.doc=d.paras||[''];
+  state.mode='view';
+  state.tab='active';
+  flash=null;
+  state.findings=d.findings||[];
+  state.lastMs=d.processing_time_ms||0;
+  state.checked=true;
+  state.entrance=false;
+  const vis=visibleSorted();
+  state.activeId=vis.length?vis[0].id:null;
+  renderDocsBar();
+  update();
+}
+
+function loadSampleDoc(){
+  state.uploadedFile=null;
+  state.batchDocs=[];
+  state.activeDocIndex=-1;
+  renderDocsBar();
+  state.doc=DEMO.slice();
+  state.mode='view';
+  state.tab='active';
+  state.checked=false;
+  state.entrance=true;
+  update();
+  manualCheck();
+  toast('ok','Загружен демонстрационный образец письма');
+}
+
+async function handleFiles(files){
+  const list=Array.from(files).filter(f=>{
+    const l=(f.name||'').toLowerCase();
+    return l.endsWith('.docx')||l.endsWith('.odt')||l.endsWith('.txt');
+  });
+  if(!list.length){
+    toast('err','Поддерживаются только файлы .docx и .txt');
+    return;
+  }
+  if(list.length===1){
+    state.batchDocs=[];
+    state.activeDocIndex=-1;
+    renderDocsBar();
+    return handleFile(list[0]);
+  }
+  showOverlay(loadOverlay);
+  state.batchDocs=[];
+  let loadedCount=0;
+  for(let i=0;i<list.length;i++){
+    const file=list[i];
+    const name=file.name||`Документ ${i+1}`;
+    const lower=name.toLowerCase();
+    try{
+      if(lower.endsWith('.docx')||lower.endsWith('.odt')){
+        const fd=new FormData();fd.append('file',file);
+        const useLlm=!!($('#useLlmToggle')&&$('#useLlmToggle').checked);
+        const resp=await fetch(`/api/v1/check-file-json?use_llm=${useLlm}`,{method:'POST',body:fd});
+        const data=await resp.json();
+        const paras=(data.text||'').split('\n');
+        const docParas=paras.length?paras:[''];
+        const findings=mapGlobalErrorsToParagraphs(docParas,data.errors||[]);
+        state.batchDocs.push({
+          name,file,paras:docParas,findings,processing_time_ms:data.processing_time_ms||0
+        });
+        loadedCount++;
+      }else if(lower.endsWith('.txt')){
+        const text=await file.text();
+        const paras=text.replace(/\r\n?/g,'\n').split('\n');
+        const docParas=paras.length?paras:[''];
+        const resp=await fetch('/api/v1/check',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({text:docParas.join('\n'),use_llm:false})
+        });
+        const data=await resp.json();
+        const findings=mapGlobalErrorsToParagraphs(docParas,data.errors||[]);
+        state.batchDocs.push({
+          name,file:null,paras:docParas,findings,processing_time_ms:data.processing_time_ms||0
+        });
+        loadedCount++;
+      }
+    }catch(e){
+      console.error(e);
+    }
+  }
+  hideOverlay(loadOverlay);
+  if(!state.batchDocs.length){
+    toast('err','Не удалось обработать выбранные файлы');
+    return;
+  }
+  toast('ok',`Загружен пакет из <b>${loadedCount}</b> документов. Переключайтесь между ними на панели.`);
+  switchBatchDoc(0);
+}
+
+async function handleFile(file){
+  if(!file)return;
+  if(file.size>10*1024*1024){toast('err','Файл больше 10 МБ — выберите документ поменьше');return;}
+  const name=file.name||'документ';
+  const lower=name.toLowerCase();
+  showOverlay(loadOverlay);
+  try{
+    if(lower.endsWith('.docx')||lower.endsWith('.odt')){
+      resetPdfPreview();
+      richEditedHtml=null;
+      state.uploadedFile=file;
+      const fd=new FormData();fd.append('file',file);
+      const useLlm=!!($('#useLlmToggle')&&$('#useLlmToggle').checked);
+      const resp=await fetch(`/api/v1/check-file-json?use_llm=${useLlm}`,{method:'POST',body:fd});
+      const data=await resp.json();
+      if(Array.isArray(data.warnings)&&data.warnings.length)toast('warn',esc(data.warnings[0]));
+      const paras=(data.text||'').split('\n');
+      hideOverlay(loadOverlay);
+      state.doc=paras.length?paras:[''];
+      state.mode='view';state.tab='active';flash=null;
+      state.findings=mapGlobalErrorsToParagraphs(state.doc,data.errors||[]);
+      state.lastMs=data.processing_time_ms||0;
+      state.checked=true;state.entrance=true;
+      const vis=visibleSorted();state.activeId=vis.length?vis[0].id:null;
+      update();
+      toast('ok',`Файл загружен: <b>${esc(name)}</b> · замечаний: ${state.findings.length}`);
+      return;
+    }
+    let paras;
+    if(lower.endsWith('.txt')){
+      state.uploadedFile=null;
+      const text=await file.text();
+      paras=text.replace(/\r\n?/g,'\n').split('\n');
+      if(!paras.some(p=>p.trim()))throw new Error('текстовый файл пуст');
+    }else{
+      throw new Error('поддерживаются только .docx и .txt');
+    }
+    hideOverlay(loadOverlay);
+    loadParagraphs(paras,`Файл загружен: <b>${esc(name)}</b> · абзацев: ${paras.length}`,true);
+  }catch(err){
+    hideOverlay(loadOverlay);
+    toast('err','Не удалось открыть файл: '+esc(err.message||err),{dur:8000});
+  }
+}
+
+/* ---------------- СПРАВОЧНИКИ / ДИЗАЙН-СИСТЕМА (МОДАЛ) ---------------- */
+const REFS=[
+  {id:'sec-topo',cat:'topo',title:'Топонимы Югры (ХМАО — Югра)',src:'Реестр наименований географических объектов · Росреестр',items:[
+    ['Ханты-Мансийск','Административный центр округа. Через дефис, обе части с заглавной.'],
+    ['Сургут','Город окружного значения. Крупнейший город Югры.'],
+    ['Нефтеюганск','Город окружного значения. Без мягкого знака: «нефте-юганск».'],
+    ['Пыть-Ях','Город окружного значения. Через дефис: Пыть-Ях.'],
+    ['Мегион','Город окружного значения. Одна «г».'],
+    ['Нижневартовск','Город окружного значения.'],
+    ['Когалым · Лангепас · Урай · Югорск · Радужный · Нягань','Города окружного значения.'],
+    ['Лянтор · Фёдоровский · Пойковский · Излучинск','Городские поселения.'],
+    ['Октябрьский · Кондинский · Берёзовский · Сургутский районы','Муниципальные районы и округа. Написание по реестру.'],
+    ['Ханты-Мансийский · Нефтеюганский · Нижневартовский районы','Муниципальные районы. Написание через дефис.']
+  ]},
+  {id:'sec-fio',cat:'fio',title:'ФИО и должности Югры',src:'Телефонный справочник и реестр должностных лиц Югры (ХМАО — Югра, admhmao.ru)',items:[
+    ['Коваршин Алексей Геннадьевич','Начальник Департамента образования и молодежной политики ХМАО – Югры. Обращение: «Уважаемый Алексей Геннадьевич!». Инициалы: А. Г.'],
+    ['Селиванова Марина Викторовна','Консультант отдела документационного обеспечения Депинформтехнологий Югры. Исполнитель письма, тел. (3467) 32-00-41.'],
+    ['Правило инициалов','Инициалы ставятся перед фамилией в подписи (А. Г. Коваршин) и после фамилии в адресате (Коваршину А. Г.), с пробелами.'],
+    ['Сверка отчества','Отчество в обращении сверяется со справочником даже при совпадении инициалов — «А. Г.» может означать и Геннадьевич, и Григорьевич.']
+  ]},
+  {id:'sec-org',cat:'org',title:'Организации и органы власти',src:'Реестр органов власти и учреждений Югры',items:[
+    ['Департамент информационных технологий и цифрового развития ХМАО – Югры','Депинформтехнологий Югры. Порядок слов в наименовании фиксирован.'],
+    ['Департамент образования и молодежной политики ХМАО – Югры','Депобразования Югры. В официальном наименовании используется «е» (молодежной).'],
+    ['Департамент здравоохранения ХМАО – Югры','Депздрав Югры.'],
+    ['Департамент финансов ХМАО – Югры','Депфин Югры.'],
+    ['Департамент недропользования и природных ресурсов ХМАО – Югры','Природнадзор Югры.'],
+    ['Служба записи актов гражданского состояния Югры','ЮграЗАГС.'],
+    ['Администрация города Сургута · Администрация Нефтеюганского района','Муниципальные образования. Наименования — по уставу.']
+  ]},
+  {id:'sec-punct',cat:'punct',title:'Пунктуационное оформление',src:'Правила русской орфографии и пунктуации · справочник Розенталя',items:[
+    ['Пробел перед знаком','Не ставится: «сведения, подтверждающие», а не «сведения , подтверждающие».'],
+    ['Пробел после знака','Обязателен перед следующим словом.'],
+    ['Двойные пробелы','Между словами — одинарный пробел. Выравнивание реквизитов — табуляцией.'],
+    ['Кавычки','В деловых текстах — «ёлочки»; внутренние кавычки — „лапки“.'],
+    ['Номер и дата','«№ 07-14/2841 от 27.11.2026» — с пробелами после № и от.']
+  ]},
+  {id:'sec-orth',cat:'orth',title:'Орфография и словарь',src:'Русский орфографический словарь РАН',items:[
+    ['-лаг- / -лож-','Перед «г» пишется «а»: прилагается, приложить — исключение.'],
+    ['своевременный','От «свое + время»: своевременное предоставление.'],
+    ['рассмотреть','Приставка рас- + корень -смотр-: двойная «с».'],
+    ['в соответствии','Суффикс -стви-: «в соответствии с поручением».'],
+    ['Слова вне словаря','Аббревиатуры и наименования сверяются с региональными справочниками, а не только с общим словарём.']
+  ]},
+  {id:'sec-gram',cat:'gram',title:'Грамматика и ГОСТ',src:'ГОСТ Р 7.0.97-2016 · грамматические нормы русского языка',items:[
+    ['Дата документа (п. 5.10)','27.11.2026 г. — пробел перед «г.»; допускается словесно-цифровой способ: 27 ноября 2026 г.'],
+    ['согласно + дательный','Согласно (чему?) поручению, приказу, договору. Родительный падеж — ошибка.'],
+    ['в течение / в течении','Предлог времени — «в течение декабря». «В течении реки» — существительное.'],
+    ['Поля документа (п. 5.1)','Левое 30 мм, правое 15 мм, верхнее и нижнее 20 мм — учтено в экспорте .docx.'],
+    ['Шрифт (п. 3.3)','Рекомендуются Times New Roman 12–14 пт; в экспорте — 14 пт, интервал 1,15.']
+  ]}
+];
+const APP_PALETTE=[
+  ['Фон приложения','#EEF2F7'],['Поверхность листа','#FFFFFF'],['Границы','#E2E8F1'],['Основной текст','#1F2937'],
+  ['Приглушённый текст','#6B7A90'],['Primary (синий Югры)','#1B4B8F'],['CTA / Success (хвойный)','#0E7A4C'],
+  ['Warning (янтарь)','#B45309'],['Danger','#C62828'],['Info','#1A5FB4']
+];
+const CONCEPTS=[
+  {name:'Цифровая Югра',on:true,desc:'Принятая концепция: глубокий синий флага, хвойная зелень CTA, светло-серый фон. Спокойный деловой стиль для долгого чтения.',sw:['#1B4B8F','#0E7A4C','#EEF2F7','#FFFFFF']},
+  {name:'Бумажный кабинет',on:false,desc:'Альтернатива: тёплый архивный беж, сургучный акцент, ощущение бумажного делопроизводства.',sw:['#F6F1E7','#8C2F2F','#2F4858','#FFFFFF']},
+  {name:'Северный минимализм',on:false,desc:'Альтернатива: монохром северного света с единственным синим акцентом, максимум воздуха.',sw:['#F4F6F8','#22303F','#1A5FB4','#FFFFFF']}
+];
+let liveRefs=null;
+async function loadLiveRefs(){
+  try{
+    const resp=await fetch('/api/v1/references');
+    liveRefs=await resp.json();
+    const c=liveRefs.counts;
+    const el=$('#footerStatsText');
+    if(el)el.textContent=`Справочники: ${c.toponyms} топонимов · ${c.organizations} орг. · ${c.fios} ФИО · +${c.custom_words} польз.`;
+  }catch(e){}
+}
+async function addCustomEntry(){
+  const cat=$('#addRefCat').value;
+  const val=($('#addRefVal').value||'').trim();
+  if(!val){toast('warn','Введите слово, ФИО или название');return;}
+  try{
+    const resp=await fetch('/api/v1/references',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({category:cat,value:val})
+    });
+    if(!resp.ok)throw new Error('Ошибка сохранения');
+    $('#addRefVal').value='';
+    await loadLiveRefs();
+    setModalView('refs');
+    silentCheck();
+    toast('ok',`Добавлено в словарь: <b>${esc(val)}</b>`);
+  }catch(e){toast('err','Не удалось добавить запись');}
+}
+let refSheet='topo',refLimit=60,refQuery='';
+function setRefSheet(s){refSheet=s;refLimit=60;modalBody.innerHTML=refsHtml();modalBody.scrollTop=0;}
+function moreRefItems(){refLimit+=100;modalBody.innerHTML=refsHtml();}
+function refsHtml(){
+  const norm=s=>s.toLowerCase().replace(/ё/g,'е');
+  const q=norm((refQuery||'').trim());
+  const cTop=liveRefs?.counts?.toponyms||0;
+  const cFio=liveRefs?.counts?.fios||0;
+  const cOrg=liveRefs?.counts?.organizations||0;
+  const cCustom=(liveRefs?.custom?.words?.length||0)+(liveRefs?.custom?.fios?.length||0)+(liveRefs?.custom?.organizations?.length||0)+(liveRefs?.custom?.toponyms?.length||0);
+
+  const tabs=`<div class="ref-sheets" role="tablist" aria-label="Разделы справочника">
+    <button class="ref-sheet-btn" role="tab" aria-selected="${refSheet==='topo'}" onclick="setRefSheet('topo')">Топонимы <span class="cnt">${fmt(cTop)}</span></button>
+    <button class="ref-sheet-btn" role="tab" aria-selected="${refSheet==='fio'}" onclick="setRefSheet('fio')">ФИО и должности <span class="cnt">${fmt(cFio)}</span></button>
+    <button class="ref-sheet-btn" role="tab" aria-selected="${refSheet==='org'}" onclick="setRefSheet('org')">Организации <span class="cnt">${fmt(cOrg)}</span></button>
+    <button class="ref-sheet-btn" role="tab" aria-selected="${refSheet==='custom'}" onclick="setRefSheet('custom')">Словарь сотрудников <span class="cnt">${fmt(cCustom)}</span></button>
+    <button class="ref-sheet-btn" role="tab" aria-selected="${refSheet==='rules'}" onclick="setRefSheet('rules')">Правила ГОСТ</button>
+  </div>`;
+
+  const addForm=`<section class="ref-sec" style="border-color:#9BC2E6;background:#EFF6FC;padding:12px 14px;margin-bottom:14px;">
+    <div style="font-size:13.5px;font-weight:700;color:var(--blue-d);margin-bottom:8px;">Пополнить локальный словарь организации</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <select id="addRefCat" class="sel" style="max-width:220px;font-size:13.5px;padding:7px 10px;">
+        <option value="words">Разрешённое слово / термин</option>
+        <option value="fios">ФИО сотрудника</option>
+        <option value="organizations">Организация / ведомство</option>
+        <option value="toponyms">Топоним / адрес</option>
+      </select>
+      <input id="addRefVal" type="text" placeholder="Например: Коваршин А.Г. или цифровизация" style="flex:1;min-width:200px;padding:8px 12px;border:1px solid var(--line2);border-radius:4px;font-family:var(--ui);font-size:13.5px;">
+      <button class="btn-accept" style="background:var(--blue);border-color:var(--blue);color:#fff;" onclick="addCustomEntry()">+ Добавить</button>
+    </div>
+  </section>`;
+
+  let body='';
+  if(refSheet==='custom'){
+    const customItems=[];
+    (liveRefs?.custom?.words||[]).forEach(w=>customItems.push([w,'Разрешённое слово / термин']));
+    (liveRefs?.custom?.fios||[]).forEach(w=>customItems.push([w,'ФИО сотрудника']));
+    (liveRefs?.custom?.organizations||[]).forEach(w=>customItems.push([w,'Организация / ведомство']));
+    (liveRefs?.custom?.toponyms||[]).forEach(w=>customItems.push([w,'Топоним / адрес']));
+    const filtered=q?customItems.filter(it=>norm(it[0]+' '+it[1]).includes(q)):customItems;
+    body=addForm+`<section class="ref-sec" id="sec-custom">
+      <div class="rs-head"><span class="cat-badge" style="color:var(--blue);"><svg class="ic"><use href="#i-pen"/></svg>Пользовательский словарь (${filtered.length})</span><span class="src">Локальный словарь организации</span></div>
+      ${filtered.length?filtered.slice(0,refLimit).map(it=>`<div class="rs-item"><b>${esc(it[0])}</b><span>${esc(it[1])}</span></div>`).join(''):'<div class="m-note">Пока нет добавленных записей. Добавьте первое слово или ФИО выше.</div>'}
+    </section>`;
+  }else if(refSheet==='fio'){
+    const srcList=liveRefs?.fio_details?.length?liveRefs.fio_details:(liveRefs?.fios||[]).map(n=>({name:n,post:'',department:''}));
+    const list=srcList.map(x=>{
+      const info=[x.post,x.department].filter(Boolean).join(' · ')||'Реестр должностных лиц Югры (ХМАО — Югра)';
+      return [x.name,info];
+    });
+    const filtered=q?list.filter(it=>norm(it[0]+' '+it[1]).includes(q)):list;
+    const shown=filtered.slice(0,refLimit);
+    body=`<section class="ref-sec" id="sec-fio">
+      <div class="rs-head"><span class="cat-badge" style="${CAT_STYLE('fio')}"><svg class="ic"><use href="#i-user"/></svg>ФИО и должности (найдено: ${fmt(filtered.length)} из ${fmt(list.length)})</span><span class="src">Реестр должностных лиц Югры (ХМАО — Югра)</span></div>
+      ${shown.length?shown.map(it=>`<div class="rs-item"><b>${esc(it[0])}</b><span>${esc(it[1])}</span></div>`).join(''):'<div class="m-note">Ничего не найдено по запросу «'+esc(refQuery)+'»</div>'}
+      ${filtered.length>refLimit?`<div class="m-note" style="display:flex;align-items:center;justify-content:space-between;"><span>Показано ${shown.length} из ${fmt(filtered.length)}</span><button class="btn-soft" onclick="moreRefItems()">Показать ещё</button></div>`:''}
+    </section>`;
+  }else if(refSheet==='org'){
+    const list=(liveRefs?.organizations||[]).map(n=>[n,'Официальное наименование']);
+    const filtered=q?list.filter(it=>norm(it[0]).includes(q)):list;
+    const shown=filtered.slice(0,refLimit);
+    body=`<section class="ref-sec" id="sec-org">
+      <div class="rs-head"><span class="cat-badge" style="${CAT_STYLE('org')}"><svg class="ic"><use href="#i-building"/></svg>Организации Югры (найдено: ${fmt(filtered.length)} из ${fmt(list.length)})</span><span class="src">Реестр органов власти Югры</span></div>
+      ${shown.length?shown.map(it=>`<div class="rs-item"><b>${esc(it[0])}</b><span>${esc(it[1])}</span></div>`).join(''):'<div class="m-note">Ничего не найдено по запросу «'+esc(refQuery)+'»</div>'}
+      ${filtered.length>refLimit?`<div class="m-note" style="display:flex;align-items:center;justify-content:space-between;"><span>Показано ${shown.length} из ${fmt(filtered.length)}</span><button class="btn-soft" onclick="moreRefItems()">Показать ещё</button></div>`:''}
+    </section>`;
+  }else if(refSheet==='topo'){
+    const topoSec=REFS.find(s=>s.cat==='topo');
+    const baseItems=(topoSec?topoSec.items:[]).map(it=>[it[0],it[1]]);
+    const seen=new Set(baseItems.map(it=>it[0].toLowerCase()));
+    (liveRefs?.toponyms||[]).forEach(t=>{if(!seen.has(t.toLowerCase()))baseItems.push([t,'Населённый пункт / район Югры (ХМАО — Югра)']);});
+    const filtered=q?baseItems.filter(it=>norm(it[0]+' '+it[1]).includes(q)):baseItems;
+    const shown=filtered.slice(0,refLimit);
+    body=`<section class="ref-sec" id="sec-topo">
+      <div class="rs-head"><span class="cat-badge" style="${CAT_STYLE('topo')}"><svg class="ic"><use href="#i-pin"/></svg>Топонимы Югры (найдено: ${fmt(filtered.length)})</span><span class="src">Реестр топонимов Югры (ХМАО — Югра)</span></div>
+      ${shown.length?shown.map(it=>`<div class="rs-item"><b>${esc(it[0])}</b><span>${esc(it[1])}</span></div>`).join(''):'<div class="m-note">Ничего не найдено по запросу «'+esc(refQuery)+'»</div>'}
+      ${filtered.length>refLimit?`<div class="m-note" style="display:flex;align-items:center;justify-content:space-between;"><span>Показано ${shown.length} из ${fmt(filtered.length)}</span><button class="btn-soft" onclick="moreRefItems()">Показать ещё</button></div>`:''}
+    </section>`;
+  }else{
+    body=REFS.filter(s=>s.cat!=='topo'&&s.cat!=='fio'&&s.cat!=='org').map(sec=>{
+      const c=CATS[sec.cat];
+      const items=q?sec.items.filter(it=>norm(it[0]+' '+it[1]).includes(q)):sec.items;
+      if(!items.length)return '';
+      return `<section class="ref-sec" id="${sec.id}" style="--sc:${c.c}">
+        <div class="rs-head"><span class="cat-badge" style="${CAT_STYLE(sec.cat)}"><svg class="ic"><use href="#i-${c.icon}"/></svg>${esc(sec.title)}</span><span class="src">${esc(sec.src)}</span></div>
+        ${items.map(it=>`<div class="rs-item"><b>${esc(it[0])}</b><span>${esc(it[1])}</span></div>`).join('')}
+      </section>`;
+    }).join('')||'<div class="m-note">Ничего не найдено по запросу «'+esc(refQuery)+'»</div>';
+  }
+  return tabs + body;
+}
+function updateCatStyle(k,field,val){
+  catCustom[k]=catCustom[k]||{};
+  catCustom[k][field]=val;
+  LS.set('cat_custom',catCustom);
+  applyCatCustom();
+  update();
+  if(state.mview==='design')modalBody.innerHTML=designHtml();
+}
+function resetCatStyles(){
+  catCustom={};
+  LS.set('cat_custom',catCustom);
+  applyCatCustom();
+  update();
+  modalBody.innerHTML=designHtml();
+  toast('ok','Настройки подсветки сброшены по умолчанию');
+}
+function designHtml(){
+  return `
+  <div class="ds-block">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+      <div>
+        <h3 style="margin:0 0 4px;">Настройка подсветки слов под себя</h3>
+        <div style="font-size:13.5px;color:var(--mut);">Выберите цвет, стиль линии и фон для каждой категории — изменения сразу применяются к документу и сохраняются.</div>
+      </div>
+      <button class="btn-soft" onclick="resetCatStyles()" style="min-height:40px;padding:8px 16px;font-size:14px;">Сбросить по умолчанию</button>
+    </div>
+    <div class="ref-sec">
+      <table class="cat-table" style="font-size:14px;">
+        <thead><tr><th>Категория</th><th>Цвет</th><th>Линия</th><th>Фон</th><th>Пример в тексте</th></tr></thead>
+        <tbody>
+          ${CAT_KEYS.map(k=>{
+            const c=CATS[k];
+            return `<tr>
+              <td><span class="cat-badge" style="${CAT_STYLE(k)}"><svg class="ic"><use href="#i-${c.icon}"/></svg>${esc(c.short)}</span></td>
+              <td><input type="color" value="${c.c}" aria-label="Цвет ${esc(c.short)}" onchange="updateCatStyle('${k}','c',this.value)" style="width:44px;height:34px;border:1px solid var(--line2);border-radius:4px;padding:2px;cursor:pointer;background:#fff;"></td>
+              <td><select class="sel" aria-label="Стиль линии ${esc(c.short)}" onchange="updateCatStyle('${k}','line',this.value)" style="font-size:13.5px;padding:6px 10px;">
+                <option value="solid" ${c.line==='solid'?'selected':''}>Сплошная</option>
+                <option value="wavy" ${c.line==='wavy'?'selected':''}>Волнистая</option>
+                <option value="dotted" ${c.line==='dotted'?'selected':''}>Пунктир</option>
+                <option value="dashed" ${c.line==='dashed'?'selected':''}>Штрих</option>
+                <option value="none" ${c.line==='none'?'selected':''}>Без линии</option>
+              </select></td>
+              <td><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13.5px;"><input type="checkbox" ${c.bgOn?'checked':''} onchange="updateCatStyle('${k}','bgOn',this.checked)" style="width:17px;height:17px;accent-color:var(--blue);"> Фон</label></td>
+              <td><mark class="hl hl-${k}" style="${CAT_STYLE(k)};font-family:var(--doc);font-size:15.5px;cursor:default;">фрагмент письма</mark></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+function legendHtml(){
+  const cards=CAT_KEYS.map(k=>{
+    const c=CATS[k];
+    const samples={
+      topo:['г. Хантымансийск','г. Ханты-Мансийск'],
+      fio:['Коваршину А.Г.','Коваршину А. Г.'],
+      org:['Депздрав Югре','Депздрав Югры'],
+      orth:['своевремнное','своевременное'],
+      punct:['28.11.2026г.','28.11.2026 г.'],
+      oov:['хмаоспеллчек','(проверить термин)'],
+      gram:['согласно поручения','согласно поручению'],
+    }[k]||['пример','исправление'];
+    return `<div class="legend-card" style="--lc:${c.c}">
+      <div class="lc-top"><span class="cat-badge" style="color:${c.ct};background:${c.cb}"><svg class="ic" style="width:12px;height:12px"><use href="#i-${c.icon}"/></svg>${esc(c.short)}</span><span class="crit ${c.critical?'':'rec'}">${c.critical?'КРИТИЧНО':'РЕКОМЕНДАЦИЯ'}</span></div>
+      <div class="lc-desc">${esc(c.src)}</div>
+      <div class="lc-ex"><mark class="hl hl-${k}" style="${CAT_STYLE(k)};cursor:default">${esc(samples[0])}</mark> → <strong style="color:var(--green)">${esc(samples[1])}</strong></div>
+    </div>`;
+  }).join('');
+  return `
+  <div class="ds-block">
+    <h3>Категории и цветовые обозначения в тексте</h3>
+    <div class="legend-grid">${cards}</div>
+  </div>
+  <div class="ds-block">
+    <h3>Условные знаки в карточках и панели</h3>
+    <div class="ref-sec">
+      <div class="rs-item"><b><span class="d-old" style="padding:1px 5px">было</span> → <span class="d-new" style="padding:1px 5px">стало</span></b><span>Зачёркнутый фрагмент — исходный текст с ошибкой, зелёный — рекомендуемая замена.</span></div>
+      <div class="rs-item"><b>Символ · (точка посередине)</b><span>Видимый пробел (например, <code style="background:#F3F2F1;padding:1px 4px">28.11.2026·г.</code> — помогает заметить лишний или пропущенный пробел).</span></div>
+      <div class="rs-item"><b>КРИТИЧНО / РЕКОМЕНДАЦИЯ</b><span>Критические ошибки (орфография, реквизиты, ФИО, топонимы, организации) требуют обязательной правки; рекомендации можно пропустить.</span></div>
+      <div class="rs-item"><b>Горячие клавиши</b><span><b>Ctrl+Enter</b> — проверить; <b>↑ / ↓</b> — навигация по замечаниям; <b>Enter</b> — принять замену; <b>Del</b> — пропустить; <b>Ctrl+Z</b> — отмена.</span></div>
+    </div>
+  </div>`;
+}
+function faqHtml(){
+  const items=[
+    ['Как работает проверка документов и откуда берутся данные?',
+     'Проверка выполняется в 3 слоя: <b>1)</b> орфография, морфология и правила пунктуации/ГОСТ; <b>2)</b> точные региональные справочники Югры (ХМАО — Югра, загружены с портала <b>admhmao.ru</b>: более 2 700 ФИО, 325 топонимов, 58 органов власти с автоматическим склонением по падежам); <b>3)</b> опциональный стилистический анализ.'],
+    ['Что делать, если редактор подчеркнул верную фамилию, организацию или термин?',
+     'Откройте вкладку <b>«Справочники»</b> в этом окне, выберите нужную категорию («Разрешённое слово / термин», «ФИО сотрудника», «Организация» или «Топоним») и добавьте запись. Она сохранится в локальном словаре и начнёт учитываться мгновенно без перезапуска.'],
+    ['Что означает категория «Вне словаря»?',
+     'Туда попадают слова и аббревиатуры, которых нет в базовом словаре русского языка и региональных реестрах (возможная опечатка или редкий ведомственный термин). Если слово верное — добавьте его в словарь сотрудников или нажмите «Пропустить».'],
+    ['Имеет ли GigaChat доступ к справочникам Югры и пользовательскому словарю?',
+     'Нет, напрямую LLM не читает таблицы справочников и не получает персональные данные реестров. Сверку ФИО, организаций и топонимов выполняет локальный детерминированный модуль (Слой 2), который имеет приоритет над подсказками модели.'],
+    ['Как выгрузить проверенный документ с замечаниями?',
+     'Нажмите <b>«Скачать .docx»</b> в верхней панели. Вы получите исходный файл Word с применёнными правками и встроенными комментариями к неразобранным замечаниям, с сохранением таблиц, шрифтов и стилей оформления.'],
+    ['Влияет ли линейка (поля и красная строка) на скачиваемый .docx файл?',
+     'Нет. Линейка и ползунки отступов над листом предназначены <b>только для визуального удобства</b> чтения и правки в веб-интерфейсе. При выгрузке загруженного <code>.docx</code> сохраняются оригинальные поля и стили исходного документа (а для текста с нуля применяются стандартные поля ГОСТ).'],
+    ['Безопасна ли проверка служебной переписки (152-ФЗ)?',
+     'Да. Базовая проверка орфографии, пунктуации, ГОСТ и всех справочников Югры (ХМАО — Югра) выполняется полностью в локальном контуре без отправки текста во внешние сервисы.'],
+  ];
+  return `<div class="ds-block">
+    <h3>Частые вопросы (FAQ)</h3>
+    <div class="faq-list">${items.map(([q,a],i)=>`<details class="faq-item"${i===0?' open':''}><summary>${q}</summary><div class="faq-a">${a}</div></details>`).join('')}</div>
+  </div>`;
+}
+function roiHtml(){
+  return `<div class="ds-block">
+    <h3>Экономический эффект (ROI-калькулятор для ведомства / компании)</h3>
+    <div class="ref-sec" style="padding:18px 20px;background:#FAF9F8;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px;">
+        <label style="font-size:13.5px;font-weight:600;color:var(--ink2)">Сотрудников в контуре
+          <input id="roiUsers" type="number" value="500" min="10" step="50" oninput="calcRoi()" style="width:100%;margin-top:6px;padding:9px 12px;border:1px solid var(--line2);border-radius:4px;font-size:15px;">
+        </label>
+        <label style="font-size:13.5px;font-weight:600;color:var(--ink2)">Документов в день на 1 чел.
+          <input id="roiDocs" type="number" value="4" min="1" step="1" oninput="calcRoi()" style="width:100%;margin-top:6px;padding:9px 12px;border:1px solid var(--line2);border-radius:4px;font-size:15px;">
+        </label>
+        <label style="font-size:13.5px;font-weight:600;color:var(--ink2)">Стоимость часа работы (₽)
+          <input id="roiRate" type="number" value="650" min="100" step="50" oninput="calcRoi()" style="width:100%;margin-top:6px;padding:9px 12px;border:1px solid var(--line2);border-radius:4px;font-size:15px;">
+        </label>
+        <label style="font-size:13.5px;font-weight:600;color:var(--ink2)">Минут экономии на 1 документ
+          <input id="roiMins" type="number" value="4" min="1" step="1" oninput="calcRoi()" style="width:100%;margin-top:6px;padding:9px 12px;border:1px solid var(--line2);border-radius:4px;font-size:15px;">
+        </label>
+      </div>
+      <div id="roiOut" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;"></div>
+    </div>
+  </div>
+  <div class="ds-block">
+    <h3>Готовый плагин для Р7-Офис и интеграция с СЭД</h3>
+    <div class="ref-sec">
+      <div class="rs-item"><b>Плагин Р7-Офис (r7-plugin/)</b><span>Готовый манифест <code>r7-plugin/config.json</code> + панель проверки <code>r7-plugin/index.html</code> (OnlyOffice / Р7 API: чтение абзацев, замена и вставка комментариев прямо в документе). <a href="/r7-plugin/index.html" target="_blank" style="color:var(--blue);font-weight:600;margin-left:6px;">Открыть демо-панель плагина ↗</a></span></div>
+      <div class="rs-item"><b>OpenOffice / LibreOffice / DOCX</b><span>Просмотр в браузере без потери структуры, выгрузка исправленного <code>.docx</code> со встроенными комментариями Word для делопроизводителя.</span></div>
+      <div class="rs-item"><b>Как продукт зарабатывает</b><span>1) B2G/B2B лицензия On-Premise на рабочее место (подписка на плагин Р7-Офис + автообновление реестров <code>admhmao.ru</code>); 2) Интеграция в СЭД (Дело, Directum, 1С:Документооборот) как обязательный шлюз контроля качества.</span></div>
+    </div>
+  </div>`;
+}
+function calcRoi(){
+  const u=+$('#roiUsers')?.value||0,d=+$('#roiDocs')?.value||0,r=+$('#roiRate')?.value||0,m=+$('#roiMins')?.value||0;
+  const hrsMonth=Math.round(u*d*21*(m/60));
+  const rubYear=Math.round(hrsMonth*12*r);
+  const fte=(hrsMonth/168).toFixed(1);
+  const out=$('#roiOut');if(!out)return;
+  out.innerHTML=`
+    <div style="background:#EFF6FC;border:1px solid #9BC2E6;border-radius:6px;padding:14px;"><div style="font-size:13px;color:var(--mut)">Экономия времени / мес</div><div style="font-size:24px;font-weight:700;color:var(--blue-d)">${fmt(hrsMonth)} ч</div><div style="font-size:12.5px;color:var(--mut)">≈ ${fte} штатных единиц</div></div>
+    <div style="background:#DFF6DD;border:1px solid #A7D7A7;border-radius:6px;padding:14px;"><div style="font-size:13px;color:var(--mut)">Экономия бюджета / год</div><div style="font-size:24px;font-weight:700;color:var(--green-d)">${fmt(rubYear)} ₽</div><div style="font-size:12.5px;color:var(--mut)">Снижение возвратов в СЭД</div></div>
+    <div style="background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px;"><div style="font-size:13px;color:var(--mut)">Скорость проверки</div><div style="font-size:24px;font-weight:700;color:var(--ink)">110 мс</div><div style="font-size:12.5px;color:var(--mut)">Локально · 152-ФЗ · 0 ₽ за токены</div></div>`;
+}
+const modalOverlay=$('#modalOverlay'),modalBody=$('#modalBody'),modalSearch=$('#modalSearch');
+function setModalView(v){
+  state.mview=v;
+  document.querySelectorAll('#modalSeg [data-mview]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mview===v));
+  $('#mSearchWrap').classList.toggle('hidden',v!=='refs');
+  modalBody.innerHTML=v==='refs'?refsHtml():v==='legend'?legendHtml():v==='faq'?faqHtml():v==='roi'?roiHtml():designHtml();
+  if(v==='roi')calcRoi();
+  modalBody.scrollTop=0;
+}
+function openModal(view,target){
+  modalOpener=document.activeElement;
+  state.modal=true;
+  if(target){
+    if(target==='sec-topo'||target==='sec-fio'||target==='sec-org')refSheet=target.replace('sec-','');
+    else refSheet='rules';
+  }
+  refQuery='';refLimit=60;
+  setModalView(view||'refs');
+  modalSearch.value='';
+  showOverlay(modalOverlay);
+  setTimeout(()=>{
+    (view==='refs'?modalSearch:$('#modalClose')).focus();
+  },120);
+}
+function closeModal(){
+  state.modal=false;hideOverlay(modalOverlay);
+  if(modalOpener&&modalOpener.focus)modalOpener.focus();
+}
+function filterRefs(q){
+  refQuery=q;refLimit=60;
+  if(state.mview==='refs'){modalBody.innerHTML=refsHtml();}
+}
+function downloadTokens(){
+  const tokens={
+    concept:'Цифровая Югра',updated:'2026-11-27',
+    palette:Object.fromEntries(APP_PALETTE.map(p=>[p[0],p[1]])),
+    categories:Object.fromEntries(CAT_KEYS.map(k=>{const c=CATS[k];return [k,{label:c.label,background:c.cb,underline:c.c,badgeText:c.ct,hover:c.cbh,critical:c.critical,contrastAA:c.aa}]})),
+    typography:{ui:{family:'Golos Text',sizes:['14/20','13.5/18','11.5/14']},document:{family:'PT Serif → Times New Roman (export)',size:'17px',lineHeight:1.75,firstLineIndent:'1.25cm',exportSize:'14pt'}},
+    motion:{hover:'150ms',scan:'650ms',cardStagger:'45ms',acceptFlash:'1400ms',toast:'5500ms'}
+  };
+  const blob=new Blob([JSON.stringify(tokens,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='yugra-design-tokens.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('ok','Дизайн-токены сохранены: yugra-design-tokens.json');
+}
+
+/* ---------------- СОБЫТИЯ ---------------- */
+$('#btnCheck').addEventListener('click',manualCheck);
+$('#btnSample')?.addEventListener('click',loadSampleDoc);
+$('#useLlmToggle')?.addEventListener('change',()=>{manualCheck();});
+$('#btnExportClean')?.addEventListener('click',()=>exportDocx(false));
+$('#btnExport')?.addEventListener('click',()=>exportDocx(true));
+$('#btnUpload').addEventListener('click',()=>$('#fileInput').click());
+$('#docsBar')?.addEventListener('click',e=>{
+  const closeDocBtn=e.target.closest('[data-close-doc]');
+  if(closeDocBtn){
+    e.stopPropagation();
+    closeBatchDoc(parseInt(closeDocBtn.dataset.closeDoc,10));
+    return;
+  }
+  const clearBtn=e.target.closest('#docsClearBtn');
+  if(clearBtn){
+    state.batchDocs=[];
+    state.activeDocIndex=-1;
+    docSearchQuery='';
+    renderDocsBar();
+    toast('info','Пакет документов закрыт');
+    return;
+  }
+  const sLeft=e.target.closest('#docsScrollLeft');
+  if(sLeft){
+    $('#docsScrollWrap')?.scrollBy({left:-200,behavior:'smooth'});
+    return;
+  }
+  const sRight=e.target.closest('#docsScrollRight');
+  if(sRight){
+    $('#docsScrollWrap')?.scrollBy({left:200,behavior:'smooth'});
+    return;
+  }
+  const tab=e.target.closest('[data-doc-idx]');
+  if(tab){
+    switchBatchDoc(parseInt(tab.dataset.docIdx,10));
+  }
+});
+$('#docsBar')?.addEventListener('input',e=>{
+  if(e.target.id==='docSearchInput'){
+    docSearchQuery=e.target.value;
+    renderDocsBar();
+    const inp=$('#docSearchInput');
+    if(inp){inp.focus();inp.selectionStart=inp.selectionEnd=inp.value.length;}
+  }
+});
+$('#btnBook').addEventListener('click',()=>openModal('refs'));
+$('#btnRefs').addEventListener('click',()=>openModal('refs'));
+$('#btnAcceptAll').addEventListener('click',acceptAllVisible);
+$('#statusBadge').addEventListener('click',()=>{
+  if(tabsMode()){state.mtab='insp';update();}
+  $('#cardList').scrollTo({top:0,behavior:'smooth'});
+});
+$('#fileInput').addEventListener('change',e=>{handleFiles(e.target.files);e.target.value='';});
+$('#btnClear').addEventListener('click',clearDoc);
+$('#btnHl').addEventListener('click',()=>{state.hl=!state.hl;LS.set('hl',state.hl);update();});
+$('#btnPdfPreview').addEventListener('click',togglePdfPreview);
+$('#fontMinus').addEventListener('click',()=>{state.fontSize=Math.max(15,state.fontSize-1);LS.set('font',state.fontSize);renderCounts();if(state.mode==='edit')autoGrow();});
+$('#fontPlus').addEventListener('click',()=>{state.fontSize=Math.min(21,state.fontSize+1);LS.set('font',state.fontSize);renderCounts();if(state.mode==='edit')autoGrow();});
+$('#viewSeg').addEventListener('click',e=>{
+  const b=e.target.closest('[data-mode]');if(!b)return;
+  if(b.dataset.mode==='edit'&&pdfPreviewOn)resetPdfPreview();
+  state.mode=b.dataset.mode;update();
+  if(state.mode==='edit'){autoGrow();editArea.focus();}
+});
+$('#chipRow').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cat]');if(!b)return;
+  const k=b.dataset.cat;
+  if(k==='all')state.enabled=new Set(CAT_KEYS);
+  else{if(state.enabled.has(k))state.enabled.delete(k);else state.enabled.add(k);}
+  update();
+});
+$('#distBar').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cat]');if(!b)return;
+  state.enabled=new Set([b.dataset.cat]);update();
+});
+$('#sumGrid').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cat]');if(!b)return;
+  const k=b.dataset.cat;
+  if(state.enabled.size===1&&state.enabled.has(k))state.enabled=new Set(CAT_KEYS);
+  else state.enabled=new Set([k]);
+  state.tab='active';update();
+});
+$('#catSelect').addEventListener('change',e=>{
+  const v=e.target.value;
+  if(v==='all')state.enabled=new Set(CAT_KEYS);
+  else if(v!=='custom')state.enabled=new Set([v]);
+  update();
+});
+$('#sortSelect').addEventListener('change',e=>{state.sort=e.target.value;LS.set('sort',state.sort);update();});
+$('#inspTabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tab]');if(!b)return;
+  state.tab=b.dataset.tab;update();
+});
+document.querySelectorAll('#tabbar [data-mtab]').forEach(b=>b.addEventListener('click',()=>{state.mtab=b.dataset.mtab;update();}));
+
+/* делегирование: лист */
+sheet.addEventListener('click',e=>{
+  const m=e.target.closest('mark[data-id]');if(!m)return;
+  if(tabsMode()){state.mtab='insp';}
+  state.tab='active';
+  select(m.dataset.id,{card:true});
+});
+sheet.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){const m=e.target.closest('mark[data-id]');if(m){e.preventDefault();if(tabsMode())state.mtab='insp';state.tab='active';select(m.dataset.id,{card:true});}}
+});
+/* делегирование: карточки */
+$('#cardList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(b){
+    const act=b.dataset.act,id=b.dataset.id;
+    if(act==='accept')acceptFinding(id);
+    else if(act==='addword'){
+      const f=byId(id);if(!f)return;
+      fetch('/api/v1/references',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category:'words',value:f.original})})
+        .then(r=>r.json()).then(d=>{
+          if(!d.ok)throw new Error(d.detail||'Ошибка');
+          state.findings.forEach(x=>{if(x.status==='pending'&&x.original.toLowerCase()===f.original.toLowerCase()){x.status='dismissed';x.resolvedAt=Date.now();}});
+          update();loadLiveRefs();
+          toast('ok',`«${esc(f.original)}» добавлено в словарь`);
+        }).catch(err=>toast('warn',err.message||'Не удалось добавить в словарь'));
+    }
+    else if(act==='dismiss')dismissFinding(id);
+    else if(act==='jump'){if(tabsMode())state.mtab='doc';select(id,{mark:true});}
+    else if(act==='ref'){const f=byId(id);if(f)openModal('refs','sec-'+f.cat);}
+    else if(act==='revert')revertFinding(id);
+    else if(act==='restore')restoreFinding(id);
+    else if(act==='export')exportDocx();
+    else if(act==='recheck')manualCheck();
+    else if(act==='resetFilters'){state.enabled=new Set(CAT_KEYS);update();}
+    else if(act==='openHistory'){state.tab='history';update();}
+    return;
+  }
+  const card=e.target.closest('.card');
+  if(card)select(card.dataset.id,{mark:true});
+});
+/* редактирование */
+editArea.addEventListener('input',()=>{
+  richEditedHtml=editArea.innerHTML;
+  const raw=(editArea.innerText||'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
+  state.doc=raw?raw.split('\n'):[''];
+  renderCounts();autoGrow();
+  clearTimeout(editTimer);
+  editTimer=setTimeout(()=>{state.entrance=false;silentCheck();},650);
+});
+/* форматирование текста и линейка */
+$('#fmtBar').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cmd]');if(!b)return;
+  if(state.mode!=='edit'){if(pdfPreviewOn)resetPdfPreview();state.mode='edit';update();autoGrow();}
+  editArea.focus();
+  document.execCommand(b.dataset.cmd,false,null);
+  richEditedHtml=editArea.innerHTML;
+});
+$('#fmtFont').addEventListener('change',e=>{
+  document.documentElement.style.setProperty('--doc',e.target.value);
+});
+$('#rngMargin').addEventListener('input',e=>{
+  const v=e.target.value+'px';
+  document.documentElement.style.setProperty('--sheet-pad-x',v);
+  $('#valMargin').textContent=v;
+});
+$('#rngIndent').addEventListener('input',e=>{
+  const v=e.target.value+'px';
+  document.documentElement.style.setProperty('--sheet-indent',v);
+  sheet.querySelectorAll('p').forEach(p=>{if(!p.classList.contains('center')&&!p.classList.contains('right')&&!p.classList.contains('meta'))p.style.textIndent=v;});
+  editArea.querySelectorAll('p').forEach(p=>{p.style.textIndent=v;});
+  $('#valIndent').textContent=v;
+});
+/* модал */
+$('#modalClose').addEventListener('click',closeModal);
+modalOverlay.addEventListener('click',e=>{if(e.target===modalOverlay)closeModal();});
+$('#modalSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mview]');if(b)setModalView(b.dataset.mview);});
+modalSearch.addEventListener('input',()=>filterRefs(modalSearch.value));
+modalBody.addEventListener('click',e=>{
+  const hex=e.target.closest('[data-hex]');
+  if(hex){
+    const h=hex.dataset.hex;
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(h).then(()=>toast('ok',`Скопировано: <b>${h}</b>`)).catch(()=>toast('info',h));
+    else toast('info',h);
+    return;
+  }
+  const act=e.target.closest('[data-act]');
+  if(act&&act.dataset.act==='tokens')downloadTokens();
+});
+
+/* сплиттер */
+const splitter=$('#splitter'),workspace=$('#workspace');
+function setSplit(pct){pct=Math.min(72,Math.max(45,pct));document.documentElement.style.setProperty('--split',pct+'%');splitter.setAttribute('aria-valuenow',Math.round(pct));LS.set('split',pct);}
+setSplit(LS.get('split',62));
+splitter.addEventListener('pointerdown',e=>{
+  splitter.setPointerCapture(e.pointerId);splitter.classList.add('drag');
+  const move=ev=>{const r=workspace.getBoundingClientRect();setSplit((ev.clientX-r.left)/r.width*100);};
+  const up=()=>{splitter.classList.remove('drag');splitter.removeEventListener('pointermove',move);splitter.removeEventListener('pointerup',up);};
+  splitter.addEventListener('pointermove',move);splitter.addEventListener('pointerup',up);
+});
+splitter.addEventListener('dblclick',()=>setSplit(62));
+splitter.addEventListener('keydown',e=>{
+  const cur=LS.get('split',62);
+  if(e.key==='ArrowLeft'){e.preventDefault();setSplit(cur-2);}
+  if(e.key==='ArrowRight'){e.preventDefault();setSplit(cur+2);}
+});
+
+/* drag & drop */
+const dropOverlay=$('#dropOverlay');let dragDepth=0;
+window.addEventListener('dragenter',e=>{
+  if(!e.dataTransfer||![...e.dataTransfer.types].includes('Files'))return;
+  e.preventDefault();dragDepth++;showOverlay(dropOverlay);
+});
+window.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault();});
+window.addEventListener('dragleave',e=>{
+  if(!e.dataTransfer||![...e.dataTransfer.types].includes('Files'))return;
+  dragDepth=Math.max(0,dragDepth-1);if(dragDepth===0)hideOverlay(dropOverlay);
+});
+window.addEventListener('drop',e=>{
+  if(!e.dataTransfer||!e.dataTransfer.files.length)return;
+  e.preventDefault();dragDepth=0;hideOverlay(dropOverlay);
+  handleFiles(e.dataTransfer.files);
+});
+/* вставка из буфера */
+window.addEventListener('paste',e=>{
+  if(e.target.closest('input,textarea'))return;
+  const text=e.clipboardData&&e.clipboardData.getData('text');
+  if(!text||!text.trim())return;
+  e.preventDefault();
+  loadParagraphs(text.replace(/\r\n?/g,'\n').split('\n'),'Текст вставлен из буфера обмена',true);
+});
+/* клавиатура */
+window.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();manualCheck();return;}
+  if(state.modal){if(e.key==='Escape')closeModal();return;}
+  const editable=e.target.closest('input,textarea,select,[contenteditable]');
+  if((e.ctrlKey||e.metaKey)&&!editable&&e.key.toLowerCase()==='z'){
+    if(undoSlot){e.preventDefault();const u=undoSlot;undoSlot=null;u.fn();}
+    return;
+  }
+  if(editable)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();nav(e.key==='ArrowDown'?1:-1);}
+  else if(e.key==='Enter'&&state.activeId&&state.tab==='active'){e.preventDefault();acceptFinding(state.activeId);}
+  else if(e.key==='Delete'&&state.activeId&&state.tab==='active'){e.preventDefault();dismissFinding(state.activeId);}
+  else if(e.key==='Escape'&&state.activeId){state.activeId=null;update();}
+});
+window.matchMedia('(max-width:1080px)').addEventListener('change',()=>update());
+
+/* ---------------- СТАРТ ---------------- */
+async function checkSystemStatus(){
+  try{
+    const resp=await fetch('/api/v1/health');
+    if(!resp.ok)return;
+    const data=await resp.json();
+    if(data.gigachat_configured===false){
+      toast('warn','Токен GigaChat (<code>GIGACHAT_CREDENTIALS</code>) не задан — ИИ-слой отключён, работает локальный контур.',{dur:8000});
+    }
+  }catch(e){}
+}
+state.doc=[''];
+update();
+loadLiveRefs();
+checkSystemStatus();
+
+/* Предупреждение перед закрытием вкладки */
+window.addEventListener('beforeunload',e=>{
+  const hasContent=(state.doc&&state.doc.some(p=>p.trim()))||state.uploadedFile||(state.batchDocs&&state.batchDocs.length);
+  if(hasContent){
+    e.preventDefault();
+    e.returnValue='';
+    return '';
+  }
+});
+</script>
+</body>
+</html>

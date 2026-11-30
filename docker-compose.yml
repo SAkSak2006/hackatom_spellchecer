@@ -1,0 +1,12 @@
+services:
+  spellchecker:
+    build: .
+    container_name: khantaton2026_spellchecker
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data/custom_dictionary.json:/app/data/custom_dictionary.json
+    restart: unless-stopped
